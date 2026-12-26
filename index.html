@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENcore, a free firmware for the SNOWSKY Echo Mini</title>
+<meta name="description" content="Your covers on a shelf, lyrics that follow the song, any picture as your wallpaper and a journal of what you play. Free and open source.">
+<link rel="canonical" href="https://nonowarwood.github.io/encore/"><link rel="alternate" hreflang="en" href="https://nonowarwood.github.io/encore/"><link rel="alternate" hreflang="fr" href="https://nonowarwood.github.io/encore/fr/">
+<meta property="og:type" content="website"><meta property="og:title" content="ENcore, a free firmware for the SNOWSKY Echo Mini"><meta property="og:description" content="Your covers on a shelf, lyrics that follow the song, any picture as your wallpaper and a journal of what you play. Free and open source."><meta property="og:url" content="https://nonowarwood.github.io/encore/"><meta property="og:image" content="https://nonowarwood.github.io/encore/media/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1'%3E%3Cstop stop-color='%230a9df5'/%3E%3Cstop offset='.5' stop-color='%235a5cff'/%3E%3Cstop offset='1' stop-color='%23f0439c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Crect x='3' y='11' width='5' height='10' rx='2.5'/%3E%3Crect x='10' y='6' width='5' height='20' rx='2.5'/%3E%3Crect x='17' y='2' width='5' height='28' rx='2.5'/%3E%3Crect x='24' y='9' width='5' height='14' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="fonts/sora-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+<link rel="preload" as="image" href="media/hero.webp" media="(min-width: 821px)"><link rel="preload" as="image" href="media/hero-small.webp" media="(max-width: 820px)">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="ENcore"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x2="1"><stop stop-color="#0a9df5"/><stop offset=".5" stop-color="#5a5cff"/><stop offset="1" stop-color="#f0439c"/></linearGradient></defs><g fill="url(#g)"><rect x="3" y="11" width="5" height="10" rx="2.5"/><rect x="10" y="6" width="5" height="20" rx="2.5"/><rect x="17" y="2" width="5" height="28" rx="2.5"/><rect x="24" y="9" width="5" height="14" rx="2.5"/></g></svg><span><b>EN</b>core</span></a>
+  <nav>
+    <a class="extra" href="#install">Install</a><a href="studio/">ENcore Studio</a><a class="extra" href="https://github.com/Nonowarwood/encore">Code</a><a href="fr/" hreflang="fr" lang="fr">Français</a>
+  </nav>
+</header>
+<main id="main">
+<section class="hero" data-hero="media/hero">
+  <picture><source srcset="media/hero-small.webp" media="(max-width: 820px)"><img src="media/hero.webp" alt="A black Echo Mini running ENcore: album covers stand on a shelf, the chosen one in front." width="1920" height="1080" fetchpriority="high"></picture>
+  <div class="words">
+    <h1><span>Same tiny player.</span> <b>Whole new brain.</b></h1>
+    <p>ENcore is a free firmware for the SNOWSKY Echo Mini. It puts your covers, your lyrics and your pictures on its screen, and it never asks for an account.</p>
+    <div class="acts"><a class="go" href="#download">Download ENcore 1.0</a><a class="plain" href="#film">Watch the trailer</a></div>
+  </div>
+</section>
+
+<div class="room">
+<section class="film" id="film" aria-label="ENcore, the trailer">
+  <button type="button" data-youtube="T_Micvu19JI" data-title="ENcore, the trailer"><img src="media/film.webp" alt="" width="1600" height="900" loading="lazy"><span><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#fff"/><path d="M25.500 20.600a2 2 0 0 1 3-1.700l19 11.400a2 2 0 0 1 0 3.400l-19 11.400a2 2 0 0 1-3-1.700Z"/></svg>Play the trailer, 1:32</span></button>
+  <p>Turn the sound on. The song is “What You Want” by CORTIS; it, the covers and the photos belong to their owners.</p>
+</section>
+<section class="song" id="song" data-clips="media/en/" data-play="Play" data-pause="Pause">
+  <div class="screen">
+    <h2>It goes like this</h2>
+    <div class="glass"><img src="media/en/shelf.jpg" alt="" width="960" height="510"></div>
+    <div class="bar"><button type="button" id="toggle" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M7 4.500v15l12.500-7.500z"/><path class="p2" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/></svg></button><i><b></b></i></div>
+    <div class="notes"><p>Your albums stand on a shelf, the one you’re on in front. One thumb is enough.</p><p>It works in every long list. You can also look by artist, album, genre, year, folder or playlist.</p><p>The line being sung stays lit. Lyrics come from the song’s own tags, or from an .lrc file next to it.</p><p>The song joins your favorites, and they have a list of their own.</p><p>A photo, a drawing, a screenshot: ENcore Studio turns it into a wallpaper.</p><p>Four styles for the menu: Stickers, Retro, Pastel and Lightstick.</p><p>The journal writes down what you play, and when. It stays on the player, and you can turn it off.</p><p>Korean, Japanese, Chinese, Thai, Vietnamese, Greek, Cyrillic and the Latin alphabets. Arabic, Hebrew and the Indian scripts aren’t there yet. The menus come in English and French.</p></div>
+  </div>
+  <ol class="lines"><li><button type="button" data-clip="shelf">Flick through your covers</button></li><li><button type="button" data-clip="find">Hold to jump from letter to letter</button></li><li><button type="button" data-clip="lyrics">Read along as it plays</button></li><li><button type="button" data-clip="favorite">Love it? Hold play</button></li><li><button type="button" data-clip="wallpaper">Put any picture behind it</button></li><li><button type="button" data-clip="tiles">Pick your colors</button></li><li><button type="button" data-clip="journal">Look back at your day</button></li><li><button type="button" data-clip="alphabets">Keep every title in its own letters</button></li></ol>
+</section>
+<p class="rest"><b>And everything a player needs.</b> Twelve formats, from MP3 to DSD, played without gaps. An equalizer, ReplayGain, Bluetooth, a sleep timer, and a USB DAC for your phone, tablet or computer. Most of this comes straight from <a href="https://github.com/AlanRSV/GILB">GILB</a>, the firmware ENcore is built on.</p>
+</div>
+
+<section class="paper download" id="download">
+  <h2>Which Echo Mini do you have?</h2>
+  <p class="lead">Plug it into a computer. The size of the player’s own drive tells you, not the size of the microSD card.</p>
+  <div class="models">
+    <div><h3>About 512 MB</h3><p>ENcore 1.0 is for you. Choose the language of the menus:</p><div class="acts"><a class="go" href="https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.0-512MB-English.zip" download>In English</a><a class="go" href="https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.0-512MB-Francais.zip" download>In French</a></div><p class="soft">A 2.4 MB ZIP with the firmware, the install guide and ENcore Studio.</p></div>
+    <div><h3>About 8 GB</h3><p>Not yet. ENcore can be built for it, but nobody has tried it on a real one, and a failed install can lock a player up. In the meantime, <a href="https://github.com/AlanRSV/GILB">GILB</a> is made on that very model.</p></div>
+  </div>
+  <div class="care"><h3>Before you download</h3><p>Installing any firmware can go wrong and leave the player with a black screen. You do it at your own risk.</p><p>Look at your version in the player’s settings. ENcore has only been installed over official versions older than 5.0.0, and one user reports that 5.0.0 refuses other firmwares.</p><p>ENcore is young: so far it runs on one real player, in French. The English version has only run in a simulator. If you try it, <a href="https://github.com/Nonowarwood/encore/issues">tell us how it went</a>, and the next person will know more.</p></div>
+</section>
+
+<section class="paper install" id="install">
+  <h2>Fifteen minutes, and a paperclip just in case</h2>
+  <ol><li><b>Keep a way back</b><span>Copy what’s in the player’s own memory to your computer, and download FiiO’s official firmware for your model.</span></li><li><b>Copy one file</b><span>Put <b>MINIV898.IMG</b> at the top of the player’s own memory. Eject it, unplug it, and take the microSD card out.</span></li><li><b>Let it install</b><span>Turn the player off, then on. The update starts by itself. Don’t turn anything off until it says it’s done.</span></li><li><b>Turn it on</b><span>Put the card back and hold the power key for a second. The first start takes a minute or so: ENcore goes through your music.</span></li></ol>
+  <div class="after"><a class="go" href="install/">Read the whole guide</a><p>It has the details that matter, the keys, how to go back to the official firmware, and what to do if something goes wrong.</p></div>
+</section>
+
+<section class="paper studio">
+  <div><h2>The rest happens in your browser</h2><p>ENcore Studio makes your covers, adds music to the card, turns pictures into wallpapers and shows your listening journal.</p><p>Nothing is uploaded. Your files go from your computer to your player, and the page keeps working offline.</p><p class="soft">Chrome and Edge write to the player directly. Brave needs one setting changed first, and the page shows you which. Other browsers give you a ZIP to copy.</p><a class="go" href="studio/">Open ENcore Studio</a></div>
+  <a class="shot" href="studio/" tabindex="-1" aria-hidden="true"><img src="media/studio-en.webp" alt="" width="1600" height="1000" loading="lazy"></a>
+</section>
+</main>
+<footer><div><div><p><b>ENcore is a modified version of <a href="https://github.com/AlanRSV/GILB">GILB</a></b> by AlanRSV, itself a fork of ReChord by <a href="https://github.com/dragarok/ReChord">dragarok</a> and <a href="https://github.com/brnomt/ReChord">Bruno Moraga</a>. <a href="https://recho.atzkey.workers.dev">RECHO</a> by Atzkey was the first to show it could be done.</p><p>It’s a fan project. It isn’t made, checked or supported by SNOWSKY or FiiO, and those names belong to their owners. The albums, artists and songs on the screens of this page are made up. The code and the pictures were made with Claude.</p></div><ul><li><a href="https://github.com/Nonowarwood/encore">Source code, under the GPL 3.0</a></li><li><a href="https://github.com/Nonowarwood/encore/releases">Every download, with its fingerprint</a></li><li><a href="https://github.com/Nonowarwood/encore/issues">Report a problem</a></li></ul></div></footer>
+</body>
+</html>

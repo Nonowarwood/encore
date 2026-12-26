@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing ENcore</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1'%3E%3Cstop stop-color='%230a9df5'/%3E%3Cstop offset='.5' stop-color='%235a5cff'/%3E%3Cstop offset='1' stop-color='%23f0439c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Crect x='3' y='11' width='5' height='10' rx='2.5'/%3E%3Crect x='10' y='6' width='5' height='20' rx='2.5'/%3E%3Crect x='17' y='2' width='5' height='28' rx='2.5'/%3E%3Crect x='24' y='9' width='5' height='14' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/sora-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="../page.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="../" aria-label="ENcore"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x2="1"><stop stop-color="#0a9df5"/><stop offset=".5" stop-color="#5a5cff"/><stop offset="1" stop-color="#f0439c"/></linearGradient></defs><g fill="url(#g)"><rect x="3" y="11" width="5" height="10" rx="2.5"/><rect x="10" y="6" width="5" height="20" rx="2.5"/><rect x="17" y="2" width="5" height="28" rx="2.5"/><rect x="24" y="9" width="5" height="14" rx="2.5"/></g></svg><span><b>EN</b>core</span></a><nav><a href="../studio/">ENcore Studio</a><a href="../fr/install/" lang="fr">Français</a></nav></header>
+<main class="guide">
+<h1>Installing ENcore</h1>
+<p>Read this from start to end before you begin. It takes about fifteen minutes. A failed install can leave the player with a black screen, and nobody but you is responsible for yours.</p>
+<h2>Before you start</h2>
+<ol><li><b>Check your model.</b> Plug the player into a computer and look at the size of its own drive: about 512 MB, or about 8 GB. ENcore 1.0 is for the 512 MB model: nobody has tried it on an 8 GB one yet.</li><li><b>Check your version</b>, in the player's settings. ENcore has only been installed over official versions older than 5.0.0. One user reports that 5.0.0 refuses other firmwares; another got through by formatting the player's memory first. Nobody has told us about 5.1.0.</li><li><b>Copy what's in the player's own memory</b> to your computer. The install can erase it. Your microSD card isn't touched.</li><li><b>Keep a way back.</b> Download the official firmware for your model from <a href="https://fiiosupport.freshdesk.com/support/solutions/articles/69000869715-how-to-update-the-firmware-for-echo-mini-">FiiO's support site</a>.</li><li><b>Charge the battery</b>, and keep a paperclip nearby for the reset hole.</li></ol>
+<h2>1. Your album covers</h2>
+<p>Put your microSD card in the computer and open ENcore Studio in Chrome, Edge or Brave: <code>ENcore Studio.html</code> from the folder you downloaded, or <a href="../studio/">the same page online</a>. Brave needs one setting changed first, and the page shows you how. In <b>Library</b>, open the card: the page writes one small picture file next to each album. Your music isn't changed. An album without a picture waits in <b>Covers</b>, where you can choose one.</p>
+<p>You can skip this and do it later: everything works without it, but the covers stay grey.</p>
+<h2>2. The file</h2>
+<ol><li>Plug the player in and choose <b>USB drive</b> on its screen.</li><li>Copy the firmware to the top of the player's own memory, not into a folder: <code>MINIV898.IMG</code>. Don't rename it.</li><li>If that memory has been used a lot, erase it first (FAT32, or "MS-DOS (FAT)" on a Mac). The file has to be in one piece, and an empty memory makes sure it is. Check twice that you're erasing the player and not another drive.</li></ol>
+<h2>3. Install</h2>
+<ol><li>Eject the player, unplug it and <b>take the microSD card out</b>.</li><li>Turn it off, then on. The update starts by itself. If it doesn't, look for the firmware update in the player's settings.</li><li><b>Don't turn anything off</b> until it says it's done.</li><li>Put the card back. <b>Hold the power key for a second</b> to turn ENcore on. The first time, it goes through your music, which takes a minute or so.</li></ol>
+<h2>The keys</h2>
+<p>The two volume keys are the <b>rocker</b>. The full list is on the player: Settings, Keys, What each key does.</p>
+<div class="large"><table><thead><tr><th></th><th>While a song plays</th><th>In a list</th></tr></thead><tbody><tr><th>Rocker</th><td>Next, previous song</td><td>Move</td></tr><tr><th>Rocker, held</th><td>Volume</td><td>Letter by letter</td></tr><tr><th>Play</th><td>Pause</td><td>Open</td></tr><tr><th>Play, held</th><td>Add to favorites</td><td>Favorite, or play it all</td></tr><tr><th>Menu</th><td>Lyrics</td><td>The menu</td></tr><tr><th>Menu, held</th><td>Options</td><td>Options</td></tr><tr><th>Back</th><td>The last screen. Held: your albums</td><td>The same</td></tr><tr><th>Power</th><td>Screen off. Held: turn off, or lock the keys</td><td>The same</td></tr></tbody></table></div>
+<h2>ENcore Studio, once it's installed</h2>
+<p>Plug the player in and choose <b>USB drive</b> on its screen. The computer then sees two drives: your microSD card, and the player's own memory, usually called ECHO MINI.</p>
+<ul><li><b>Library</b> shows the albums on your card. <b>Add music</b> puts new songs in the right artist and album folders and makes their covers. When a file doesn't say what it is, the page guesses from its name, and you can correct it first. Nothing already on the card is written over.</li><li><b>Journal</b> shows what you've played, day by day. Choose the player's own memory.</li><li><b>Wallpapers</b> turns any picture into a wallpaper and saves it to the player's own memory. Then on the player: Settings, Display, Wallpaper.</li></ul>
+<p>Eject both drives before you unplug.</p>
+<h2>Updating</h2>
+<p>Copy the new file the same way and eject. ENcore offers to install it and shows the start of its fingerprint: compare it with the first line of <code>SHA256.txt</code>.</p>
+<h2>Going back to the official firmware</h2>
+<p>Copy the official file to the player's own memory, then Settings, System, Look for an update.</p>
+<h2>If something goes wrong</h2>
+<ul><li><b>ENcore crashes or doesn't get further.</b> At the next start it opens a <b>Recovery</b> menu by itself. You can also open it by holding VOL+ while you turn the player on. From there, copy a firmware over the cable and install it.</li><li><b>The screen stays black.</b> Press the reset hole with the paperclip and start again. If it's still black, the processor has its own way in over the cable that no firmware can break. You need a computer and some patience: <a href="https://github.com/AlanRSV/GILB/blob/main/docs/DEBRICK-LINUX.md">the method, on Linux</a>, and <a href="https://github.com/TheMVS/snowsky-echo-mini-recovery">someone who did it from a Mac</a>. The people we know of who did it had the 8 GB model.</li></ul>
+</main>
+<footer><div><div><p><b>ENcore is a modified version of <a href="https://github.com/AlanRSV/GILB">GILB</a></b> by AlanRSV, itself a fork of ReChord by <a href="https://github.com/dragarok/ReChord">dragarok</a> and <a href="https://github.com/brnomt/ReChord">Bruno Moraga</a>. <a href="https://recho.atzkey.workers.dev">RECHO</a> by Atzkey was the first to show it could be done.</p><p>It’s a fan project. It isn’t made, checked or supported by SNOWSKY or FiiO, and those names belong to their owners. The albums, artists and songs on the screens of this page are made up. The code and the pictures were made with Claude.</p></div><ul><li><a href="https://github.com/Nonowarwood/encore">Source code, under the GPL 3.0</a></li><li><a href="https://github.com/Nonowarwood/encore/releases">Every download, with its fingerprint</a></li><li><a href="https://github.com/Nonowarwood/encore/issues">Report a problem</a></li></ul></div></footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENcore, un firmware libre pour le SNOWSKY Echo Mini</title>
+<meta name="description" content="Tes pochettes sur une étagère, les paroles qui suivent la chanson, l’image que tu veux en fond d’écran et le journal de tes écoutes. Gratuit et libre.">
+<link rel="canonical" href="https://nonowarwood.github.io/encore/fr/"><link rel="alternate" hreflang="en" href="https://nonowarwood.github.io/encore/"><link rel="alternate" hreflang="fr" href="https://nonowarwood.github.io/encore/fr/">
+<meta property="og:type" content="website"><meta property="og:title" content="ENcore, un firmware libre pour le SNOWSKY Echo Mini"><meta property="og:description" content="Tes pochettes sur une étagère, les paroles qui suivent la chanson, l’image que tu veux en fond d’écran et le journal de tes écoutes. Gratuit et libre."><meta property="og:url" content="https://nonowarwood.github.io/encore/fr/"><meta property="og:image" content="https://nonowarwood.github.io/encore/media/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1'%3E%3Cstop stop-color='%230a9df5'/%3E%3Cstop offset='.5' stop-color='%235a5cff'/%3E%3Cstop offset='1' stop-color='%23f0439c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Crect x='3' y='11' width='5' height='10' rx='2.5'/%3E%3Crect x='10' y='6' width='5' height='20' rx='2.5'/%3E%3Crect x='17' y='2' width='5' height='28' rx='2.5'/%3E%3Crect x='24' y='9' width='5' height='14' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/sora-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="../page.css">
+<link rel="preload" as="image" href="../media/hero.webp" media="(min-width: 821px)"><link rel="preload" as="image" href="../media/hero-small.webp" media="(max-width: 820px)">
+<script type="module" src="../page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="ENcore"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x2="1"><stop stop-color="#0a9df5"/><stop offset=".5" stop-color="#5a5cff"/><stop offset="1" stop-color="#f0439c"/></linearGradient></defs><g fill="url(#g)"><rect x="3" y="11" width="5" height="10" rx="2.5"/><rect x="10" y="6" width="5" height="20" rx="2.5"/><rect x="17" y="2" width="5" height="28" rx="2.5"/><rect x="24" y="9" width="5" height="14" rx="2.5"/></g></svg><span><b>EN</b>core</span></a>
+  <nav>
+    <a class="extra" href="#install">Installer</a><a href="../studio/">ENcore Studio</a><a class="extra" href="https://github.com/Nonowarwood/encore">Code</a><a href="../" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+<main id="main">
+<section class="hero" data-hero="../media/hero">
+  <picture><source srcset="../media/hero-small.webp" media="(max-width: 820px)"><img src="../media/hero.webp" alt="Un Echo Mini noir sous ENcore : des pochettes d’albums sur une étagère, celle choisie devant." width="1920" height="1080" fetchpriority="high"></picture>
+  <div class="words">
+    <h1><span>Même baladeur.</span> <b>Nouveau cerveau.</b></h1>
+    <p>ENcore est un firmware gratuit pour le SNOWSKY Echo Mini. Il met tes pochettes, tes paroles et tes images sur son écran, et il ne demande jamais de compte.</p>
+    <div class="acts"><a class="go" href="#download">Télécharger ENcore 1.0</a><a class="plain" href="#film">Voir la bande-annonce</a></div>
+  </div>
+</section>
+
+<div class="room">
+<section class="film" id="film" aria-label="ENcore, la bande-annonce">
+  <button type="button" data-youtube="T_Micvu19JI" data-title="ENcore, la bande-annonce"><img src="../media/film.webp" alt="" width="1600" height="900" loading="lazy"><span><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#fff"/><path d="M25.500 20.600a2 2 0 0 1 3-1.700l19 11.400a2 2 0 0 1 0 3.400l-19 11.400a2 2 0 0 1-3-1.700Z"/></svg>Lancer la bande-annonce, 1:32</span></button>
+  <p>Mets le son. La chanson est « What You Want » de CORTIS ; elle, les pochettes et les photos appartiennent à leurs auteurs. En anglais.</p>
+</section>
+<section class="song" id="song" data-clips="../media/fr/" data-play="Lecture" data-pause="Pause">
+  <div class="screen">
+    <h2>Ça donne ça</h2>
+    <div class="glass"><img src="../media/fr/shelf.jpg" alt="" width="960" height="510"></div>
+    <div class="bar"><button type="button" id="toggle" aria-label="Lecture"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M7 4.500v15l12.500-7.500z"/><path class="p2" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/></svg></button><i><b></b></i></div>
+    <div class="notes"><p>Tes albums sont rangés sur une étagère, celui que tu regardes devant. Un pouce suffit.</p><p>Ça marche dans toutes les longues listes. Tu peux aussi chercher par artiste, album, genre, année, dossier ou liste de lecture.</p><p>Le vers chanté reste allumé. Les paroles viennent des étiquettes du titre, ou d’un fichier .lrc posé à côté.</p><p>Le titre rejoint tes favoris, qui ont leur propre liste.</p><p>Une photo, un dessin, une capture : ENcore Studio en fait un fond d’écran.</p><p>Quatre styles pour le menu : Autocollants, Rétro, Pastel et Lightstick.</p><p>Le journal note ce que tu écoutes, et quand. Il reste sur l’appareil, et tu peux l’éteindre.</p><p>Coréen, japonais, chinois, thaï, vietnamien, grec, cyrillique et les alphabets latins. L’arabe, l’hébreu et les écritures indiennes n’y sont pas encore. Les menus sont en français et en anglais.</p></div>
+  </div>
+  <ol class="lines"><li><button type="button" data-clip="shelf">Fais défiler tes pochettes</button></li><li><button type="button" data-clip="find">Tiens la touche, saute de lettre en lettre</button></li><li><button type="button" data-clip="lyrics">Suis les paroles en direct</button></li><li><button type="button" data-clip="favorite">Tu l’aimes ? Tiens lecture</button></li><li><button type="button" data-clip="wallpaper">Mets l’image que tu veux derrière</button></li><li><button type="button" data-clip="tiles">Choisis tes couleurs</button></li><li><button type="button" data-clip="journal">Retrouve ta journée</button></li><li><button type="button" data-clip="alphabets">Garde chaque titre dans son écriture</button></li></ol>
+</section>
+<p class="rest"><b>Et tout ce qu’il faut à un baladeur.</b> Douze formats, du MP3 au DSD, lus sans blanc entre les titres. Un égaliseur, le ReplayGain, le Bluetooth, une minuterie, et un DAC USB pour ton téléphone, ta tablette ou ton ordinateur. L’essentiel vient tout droit de <a href="https://github.com/AlanRSV/GILB">GILB</a>, le firmware sur lequel ENcore est construit.</p>
+</div>
+
+<section class="paper download" id="download">
+  <h2>Lequel as-tu ?</h2>
+  <p class="lead">Branche-le à un ordinateur. C’est la taille de sa propre mémoire qui te le dit, pas celle de la carte microSD.</p>
+  <div class="models">
+    <div><h3>Environ 512 Mo</h3><p>ENcore 1.0 est pour toi. Choisis la langue des menus :</p><div class="acts"><a class="go" href="https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.0-512MB-Francais.zip" download>En français</a><a class="go" href="https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.0-512MB-English.zip" download>En anglais</a></div><p class="soft">Un ZIP de 2,4 Mo avec le firmware, le guide d’installation et ENcore Studio.</p></div>
+    <div><h3>Environ 8 Go</h3><p>Pas encore. ENcore peut se fabriquer pour lui, mais personne ne l’a essayé sur un vrai, et une installation ratée peut bloquer un appareil. En attendant, <a href="https://github.com/AlanRSV/GILB">GILB</a> est conçu sur ce modèle-là.</p></div>
+  </div>
+  <div class="care"><h3>Avant de télécharger</h3><p>Installer un firmware peut mal tourner et laisser l’appareil sur un écran noir. Tu le fais à tes risques.</p><p>Regarde ta version dans les réglages. ENcore n’a été installé que par-dessus des versions officielles plus anciennes que la 5.0.0, et un utilisateur signale que la 5.0.0 refuse les autres firmwares.</p><p>ENcore est tout jeune : pour l’instant, il tourne sur un seul vrai appareil, en français. La version anglaise n’a tourné que dans un simulateur. Si tu l’essaies, <a href="https://github.com/Nonowarwood/encore/issues">raconte comment ça s’est passé</a>, et la personne suivante en saura plus.</p></div>
+</section>
+
+<section class="paper install" id="install">
+  <h2>Un quart d’heure, et un trombone au cas où</h2>
+  <ol><li><b>Garde un moyen de revenir</b><span>Copie sur ton ordinateur ce que contient la mémoire de l’appareil, et télécharge le firmware officiel de FiiO pour ton modèle.</span></li><li><b>Copie un fichier</b><span>Mets <b>MINIV898.IMG</b> tout en haut de la mémoire de l’appareil. Éjecte-le, débranche-le et retire la microSD.</span></li><li><b>Laisse-le s’installer</b><span>Éteins l’appareil et rallume-le. La mise à jour démarre seule. N’éteins rien avant qu’il dise que c’est fini.</span></li><li><b>Allume-le</b><span>Remets la carte et tiens la touche d’allumage une seconde. Le premier démarrage prend une minute environ : ENcore parcourt ta musique.</span></li></ol>
+  <div class="after"><a class="go" href="install/">Lire tout le guide</a><p>Il donne les détails qui comptent, les touches, comment revenir au firmware officiel et quoi faire si ça se passe mal.</p></div>
+</section>
+
+<section class="paper studio">
+  <div><h2>Le reste se fait dans ton navigateur</h2><p>ENcore Studio fait tes pochettes, ajoute de la musique à la carte, transforme tes images en fonds d’écran et te montre le journal de tes écoutes.</p><p>Rien n’est envoyé. Tes fichiers vont de ton ordinateur à ton baladeur, et la page marche même sans Internet.</p><p class="soft">Chrome et Edge écrivent directement sur l’appareil. Brave demande de changer un réglage, et la page te montre lequel. Les autres navigateurs te donnent un ZIP à copier.</p><a class="go" href="../studio/">Ouvrir ENcore Studio</a></div>
+  <a class="shot" href="../studio/" tabindex="-1" aria-hidden="true"><img src="../media/studio-fr.webp" alt="" width="1600" height="1000" loading="lazy"></a>
+</section>
+</main>
+<footer><div><div><p><b>ENcore est une version modifiée de <a href="https://github.com/AlanRSV/GILB">GILB</a></b>, d’AlanRSV, lui-même issu de ReChord, de <a href="https://github.com/dragarok/ReChord">dragarok</a> et <a href="https://github.com/brnomt/ReChord">Bruno Moraga</a>. <a href="https://recho.atzkey.workers.dev">RECHO</a>, d’Atzkey, a montré le premier que c’était possible.</p><p>C’est un projet de fan. Il n’est ni fait, ni vérifié, ni soutenu par SNOWSKY ou FiiO, et ces noms appartiennent à leurs propriétaires. Les albums, les artistes et les titres montrés sur les écrans de cette page sont inventés. Le code et les images ont été faits avec Claude.</p></div><ul><li><a href="https://github.com/Nonowarwood/encore">Le code source, sous GPL 3.0</a></li><li><a href="https://github.com/Nonowarwood/encore/releases">Tous les téléchargements et leurs empreintes</a></li><li><a href="https://github.com/Nonowarwood/encore/issues">Signaler un problème</a></li></ul></div></footer>
+</body>
+</html>
