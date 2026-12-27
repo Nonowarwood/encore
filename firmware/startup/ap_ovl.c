@@ -64,18 +64,18 @@ extern const char __ovl_abi[];       /* absolute: this link's ABI (Makefile) */
 static void usbout_stop(void);
 
 const ovl_desc_t ovl_desc[OVL_COUNT] = {
-    [OVL_USBDAC] = { "ov_dac", L("DAC USB", "USB DAC"), NULL },
-    [OVL_USBOUT] = { "ov_uout", L("Sortie USB-C", "USB-C output"), usbout_stop },
-    [OVL_DEV]    = { "ov_dev", "Test", NULL },
-    [OVL_FSW]    = { "ov_fsw", L("Fichiers", "Files"), NULL, 2 },
-    [OVL_LIB]    = { "ov_lib", L("Bibliothèque", "Library"), NULL, 1 },
-    [OVL_LIBTAG] = { "ov_ltag", L("Titres", "Songs"), NULL, 0 },
-    [OVL_LWALK]  = { "ov_lwalk", L("Bibliothèque", "Library"), NULL, 3 },
-    [OVL_LBUILD] = { "ov_lbld", L("Bibliothèque", "Library"), NULL, 3 },
-    [OVL_NPX]    = { "ov_npx", L("Paroles", "Lyrics"), NULL, 0 },
-    [OVL_VIZ]    = { "ov_viz", L("Outils", "Tools"), NULL, 0 },
-    [OVL_JRN]    = { "ov_jrn", "Journal", NULL, 3 },
-    [OVL_REG]    = { "ov_reg", L("Réglages", "Settings"), NULL, 3 },
+    [OVL_USBDAC] = { "ov_dac", MOT_USB_DAC, NULL },
+    [OVL_USBOUT] = { "ov_uout", MOT_USB_C_OUTPUT, usbout_stop },
+    [OVL_DEV]    = { "ov_dev", MOT_TOOLS, NULL },
+    [OVL_FSW]    = { "ov_fsw", MOT_FILES, NULL, 2 },
+    [OVL_LIB]    = { "ov_lib", MOT_LIBRARY, NULL, 1 },
+    [OVL_LIBTAG] = { "ov_ltag", MOT_SONGS, NULL, 0 },
+    [OVL_LWALK]  = { "ov_lwalk", MOT_LIBRARY, NULL, 3 },
+    [OVL_LBUILD] = { "ov_lbld", MOT_LIBRARY, NULL, 3 },
+    [OVL_NPX]    = { "ov_npx", MOT_LYRICS, NULL, 0 },
+    [OVL_VIZ]    = { "ov_viz", MOT_TOOLS, NULL, 0 },
+    [OVL_JRN]    = { "ov_jrn", MOT_JOURNAL, NULL, 3 },
+    [OVL_REG]    = { "ov_reg", MOT_SETTINGS, NULL, 3 },
 };
 
 /* The USB interrupt goes wherever usb_irq_hook points (drivers/usb_msc_rknanoc.c): the USB DAC's
@@ -85,7 +85,7 @@ void *volatile *const ovl_hooks[] = { (void *volatile *)&usb_irq_hook, NULL };
 /* A refused overlay, on the screen: what the user asked for is not there (the log has why). */
 static void refused(unsigned id)
 {
-    nav_toast(0, TOAST_WARN, L("%s : pas disponible", "%s: not available"), ovl_desc[id].what);
+    nav_toast(0, TOAST_WARN, MOT_NOT_AVAILABLE, ovl_desc[id].what);
 }
 
 /* ---- usbdac: the USB DAC ---------------------------------------------------------------------- */

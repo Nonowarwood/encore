@@ -41,6 +41,7 @@ AP_UI_SRCS := \
   firmware/ui/console.c \
   firmware/ui/dessin.c \
   firmware/ui/monde.c \
+  firmware/ui/langues.c \
   firmware/ui/pochettes.c \
   firmware/ui/rythme.c \
   firmware/ui/ecrans.c \
@@ -182,10 +183,9 @@ SWAP_VOLUME ?= 0
 # tested, and nobody should get them by accident.
 PROGRAMS ?= 0
 
-# LANGUE=fr|en : the words of the interface (ui/langue.h L(): the image holds one language).
-LANGUE ?= fr
+# LANGUES: the words of the interface, one module a language (tools/langues.py, ui/langues.c), chosen in Settings.
 PUBLIC ?= 1
-LANGUE_DEFS := $(if $(filter en,$(LANGUE)),-DLANGUE_EN) $(if $(filter 1,$(PUBLIC)),-DENCORE_PUBLIC=1)
+LANGUE_DEFS := $(if $(filter 1,$(PUBLIC)),-DENCORE_PUBLIC=1)
 
 AP_CFLAGS := $(AP_ARCH_FLAGS) -Os -Wall \
   -Wno-unused-parameter -Wno-unused-variable \
@@ -195,7 +195,7 @@ AP_CFLAGS := $(AP_ARCH_FLAGS) -Os -Wall \
   -ffunction-sections -fdata-sections -MMD -MP -fcommon \
   -DRECHORD_AP_BUILD -DBOARD=$(BOARD_ID) -DRECHORD_LISTS_REVERSED=$(REVERSE_LISTS) -DRECHORD_VOLUME_SWAPPED=$(SWAP_VOLUME) \
   -DGILB_PROGRAMS=$(PROGRAMS) $(LANGUE_DEFS) \
-  $(addprefix -I,$(AP_INCLUDE_DIRS)) \
+  $(addprefix -I,$(AP_INCLUDE_DIRS)) -Ibuild/langues \
   -include firmware/compat/armcc_compat.h
 
 # ---- overlays (firmware/services/ovl.h, docs/MEMORY_MAP.md) --------------

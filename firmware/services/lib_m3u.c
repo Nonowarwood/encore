@@ -244,7 +244,7 @@ static void list_name(lib_list_t *L, const char *path)
     if (strrchr(L->name, '.'))
         *strrchr(L->name, '.') = 0;
     if (!strncmp(L->file, "PL_", 3) && strlen(L->file) == 10)
-        snprintf(L->name, sizeof L->name, L("Liste %d", "Playlist %d"), (L->file[3] - '0') * 100 + (L->file[4] - '0') * 10 + (L->file[5] - '0'));
+        snprintf(L->name, sizeof L->name, MOT_PLAYLIST_NUMBER, (L->file[3] - '0') * 100 + (L->file[4] - '0') * 10 + (L->file[5] - '0'));
     if (lr_open(&r, path, s_rbuf, RBUF))
         return;
     while (k++ < 8 && next_line(&r, s_line, &at) >= 0) {
@@ -591,7 +591,7 @@ int m3u_create(const char *name)
     if (num == 1000 || lw_open(&w, p, s_wbuf, WBUF, 0))
         return -2;
     if (!name || !name[0]) {
-        snprintf(nm, sizeof nm, L("Liste %d", "Playlist %d"), num);
+        snprintf(nm, sizeof nm, MOT_PLAYLIST_NUMBER, num);
         name = nm;
     }
     put_header(&w, name);

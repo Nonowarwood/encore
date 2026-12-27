@@ -7,7 +7,7 @@
 
 #include "nav.h"
 
-enum { G_SON, G_AFFICHAGE, G_BT, G_USB, G_BATTERIE, G_TOUCHES, G_HORLOGE, G_SYSTEME, G_N };
+enum { G_SON, G_AFFICHAGE, G_BT, G_USB, G_BATTERIE, G_TOUCHES, G_HORLOGE, G_SYSTEME, G_LANGUE, G_N };
 void ouvre_reglages(int groupe);
 
 enum { RG_SET_ROW, RG_SET_ACT, RG_G_COUNT, RG_G_ROW, RG_G_ACT, RG_G_TITRE, RG_C_COUNT, RG_C_ROW, RG_C_ACT, RG_C_TITRE,

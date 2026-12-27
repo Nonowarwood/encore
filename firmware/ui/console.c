@@ -35,7 +35,7 @@ static struct {
     int8_t sens;
     uint8_t sale, repos;          /* repos : tout est arrive, l'image est posee */
     uint8_t frais;                /* le passage n'a pas encore paru : un autre ecran prend sa place */
-    char mot[64], lettre[28];
+    char mot[96], lettre[28];
     uint8_t ton;
     uint32_t mot_de, mot_fin, vol_fin;
     uint16_t niv[24];             /* les bandes adoucies, 1/256 */
@@ -398,7 +398,7 @@ static void tuiles(const vue_t *v)
 
 static void vide(const vue_t *v)
 {
-    const char *l1 = L("Rien pour l\xE2\x80\x99instant", "Nothing yet"), *l2 = "";
+    const char *l1 = MOT_NOTHING_YET, *l2 = "";
 
     if (v->p->vide)
         v->p->vide(&l1, &l2);
@@ -901,7 +901,7 @@ void console_tic(uint32_t now)
 
 void nav_toast(int icon, int tone, const char *fmt, ...)
 {
-    char b[64];
+    char b[96];                                           /* (une lettre coreenne prend trois octets) */
     va_list ap;
 
     (void)icon;

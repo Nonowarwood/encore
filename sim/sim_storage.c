@@ -96,6 +96,24 @@ uint32_t g_emmc_diag[3];
  * sector MONDE_LBA. SANS_MONDE=1: an image without it. */
 #define MONDE_LBA 0x80000000u
 uint32_t module_ou(const char *name) { return !strcmp(name, "monde") && !getenv("SANS_MONDE") ? MONDE_LBA : 0; }
+/* The words (ui/langues.c): on the device modules of the image too, here the files of build/langues. LANGUES: another folder. */
+int module_load(const char *name, void *dst, uint32_t max)
+{
+    char f[600];
+    const char *d = getenv("LANGUES");
+    FILE *h;
+    long n;
+
+    snprintf(f, sizeof f, "%s/%s.bin", d ? d : LANGUES_DOSSIER, name);
+    if (!(h = fopen(f, "rb")))
+        return -2;
+    fseek(h, 0, SEEK_END);
+    n = ftell(h);
+    rewind(h);
+    n = n > (long)max ? -3 : (long)fread(dst, 1, (size_t)n, h);
+    fclose(h);
+    return (int)n;
+}
 int emmc_read(uint32_t lba, uint32_t count, void *buf)
 {
     static disk_t monde = { .fd = -2 };

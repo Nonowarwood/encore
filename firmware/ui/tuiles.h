@@ -45,6 +45,7 @@ enum {
     TU_PAROLES,
     TU_PUCE,
     TU_VOLUME,
+    TU_LANGUE,
     TU_N,
     TU_AUCUNE = 255
 };

@@ -35,6 +35,7 @@ static const char *const k_libdata[] = { "sd", "internal" };          /* LIB_DAT
 static const char *const k_rg[] = { "off", "track", "album" };        /* replaygain= */
 static const char *const k_vkey[] = { "vol+", "vol-" };               /* list_up=, volume_up= */
 static const char *const k_clock[] = { "12", "24", "off" };           /* clock= (CFG_CLOCK_*) */
+static const char *const k_langues[] = LANGUES_CLES;
 static const char *const k_tuiles[] = CLES_COULEURS;  /* icones= (tuiles= jusqu'a la V7 : la V8 part de "site") */
 
 static uint32_t s_hash, s_save_at;
@@ -127,6 +128,8 @@ OVL_TEXT(reg) static void set(const char *k, const char *v)
         g_cfg.resume = (uint8_t)i;
     else if (!strcmp(k, "strip") && (i = pick(v, k_off_on, 2)) >= 0)
         g_cfg.strip = (uint8_t)i;
+    else if (!strcmp(k, "langue") && (i = pick(v, k_langues, LG_N)) >= 0)
+        g_cfg.langue = (uint8_t)i;
     else if (!strcmp(k, "icones") && (i = pick(v, k_tuiles, 4)) >= 0)
         g_cfg.tuiles = (uint8_t)i;
     else if (!strcmp(k, "rythme") && (i = pick(v, k_off_on, 2)) >= 0)
@@ -331,13 +334,13 @@ static int text_of(char *t, unsigned long cap)
                     "play=%s\nbrightness=%u\nscreen_off=%s\nauto_off=%s\nusb=%s\nresume=%s\nstrip=%s\n"
                     "list_up=%s\nvolume_up=%s\n"
                     "tags=%s\ncpu=%s\ndac_mhz=%u\ndac_charge=%s\nusb_out=%s\nusb_vbus=%s\nusb_out_ma=%u\nvolume=%s\n"
-                    "icones=%s\nrythme=%s\nretour=%s\njournal=%s\nreleve=%s\ndemarrage=%s\nsuite=%s\nastuces=%u\nfond=%s\n%s%s%s",
+                    "langue=%s\nicones=%s\nrythme=%s\nretour=%s\njournal=%s\nreleve=%s\ndemarrage=%s\nsuite=%s\nastuces=%u\nfond=%s\n%s%s%s",
                     k_play[g_cfg.play % 4u], g_cfg.brightness, so, ao, k_usb[g_cfg.usb % 4u],
                     k_resume[g_cfg.resume % 3u], k_off_on[g_cfg.strip & 1u],
                     k_vkey[g_cfg.keys_list & 1u], k_vkey[g_cfg.keys_vol & 1u], k_off_on[g_cfg.tags & 1u],
                     k_cpu[g_cfg.cpu & 1u], g_cfg.dac_mhz, k_dac_charge[g_cfg.dac_charge % 3u],
                     k_off_on[g_cfg.usb_out & 1u], k_usb_vbus[g_cfg.usb_vbus & 1u], g_cfg.usb_out_ma, vol,
-                    k_tuiles[g_cfg.tuiles & 3u], k_off_on[g_cfg.rythme & 1u], k_off_on[g_cfg.retour & 1u],
+                    k_langues[g_cfg.langue % LG_N], k_tuiles[g_cfg.tuiles & 3u], k_off_on[g_cfg.rythme & 1u], k_off_on[g_cfg.retour & 1u],
                     k_off_on[g_cfg.journal & 1u], k_off_on[g_cfg.releve & 1u], k_off_on[g_cfg.demarrage & 1u], k_off_on[g_cfg.suite & 1u], g_cfg.astuces & 3u, g_cfg.fond,
                     g_cfg.track[0] ? "track=" : "", g_cfg.track, g_cfg.track[0] ? "\n" : "");
     if (n < 0 || (unsigned long)n >= cap)

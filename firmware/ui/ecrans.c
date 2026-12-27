@@ -217,7 +217,7 @@ void lecture_carte_partie(void)
         player_stop();
         lecture_oublie();
     }
-    nav_toast(0, TOAST_WARN, L("Carte microSD retir\xC3\xA9" "e", "microSD card removed"));
+    nav_toast(0, TOAST_WARN, MOT_MICROSD_CARD_REMOVED);
 }
 
 void lecture_suit(void)
@@ -262,7 +262,7 @@ void lecture_suit(void)
     joue = joue || (player_get_state() != PLAYER_PAUSED && now - s_arret < 1500u);
     if (g_lect.seq == 0xFFFFFFFFu && !s_dem.type && !st.playing && now - s_dem.t > 4000u) {
         lecture_oublie();                                 /* (demande, mais jamais partie) */
-        nav_toast(0, TOAST_DANGER, L("Impossible de lire ce titre", "Can" AP "t play this song"));
+        nav_toast(0, TOAST_DANGER, MOT_CANT_PLAY_THIS_SONG);
         return;
     }
     if (g_lect.pause != !joue) {
@@ -312,7 +312,7 @@ void nav_after(void)
 
     if (s_va >= 0) {
         if (player_seek(s_va) != PLAYER_OK)
-            nav_toast(0, TOAST_WARN, L("Impossible de se d\xC3\xA9placer ici", "Can" AP "t seek in this song"));
+            nav_toast(0, TOAST_WARN, MOT_CANT_SEEK_IN_THIS_SONG);
         s_va = -1;
     }
     if (!t)
@@ -335,14 +335,14 @@ void nav_after(void)
         s_dem.avant = 0xFFFFFFFFu;
         if (nav_top() == &pg_np)
             nav_pop();
-        nav_toast(0, TOAST_DANGER, rc == PLAYER_ERR_EMPTY ? L("Rien \xC3\xA0 \xC3\xA9" "couter ici", "Nothing to play here") : L("Impossible de lire ce titre", "Can" AP "t play this song"));
+        nav_toast(0, TOAST_DANGER, rc == PLAYER_ERR_EMPTY ? MOT_NOTHING_TO_PLAY_HERE : MOT_CANT_PLAY_THIS_SONG);
     }
 }
 
 static void suite(int rc)
 {
     if (rc != PLAYER_OK)
-        nav_toast(0, TOAST_TEXT, L("C" AP "est la fin de la file", "That" AP "s the end of the queue"));
+        nav_toast(0, TOAST_TEXT, MOT_THATS_THE_END_OF_THE_QUEUE);
     else if (player_get_state() == PLAYER_PAUSED)
         player_play();
 }
@@ -373,7 +373,7 @@ void np_act(int a, int i)
         if (paroles_y())
             nav_push(&pg_paroles, 0);
         else
-            nav_toast(0, TOAST_TEXT, L("Pas de paroles", "No lyrics"));
+            nav_toast(0, TOAST_TEXT, MOT_NO_LYRICS);
         break;
     }
     console_change();
@@ -505,8 +505,8 @@ static int menu_tuile(int i)
 
 static void menu_row(int i, row_t *r)
 {
-    static const char *const nom[M_N] = { L("En cours", "Now playing"), "Albums", L("Artistes", "Artists"), L("Titres", "Songs"), L("Favoris", "Favorites"), L("Explorer", "Browse"), "Journal",
-                                          L("Au hasard", "Shuffle"), L("R\xC3\xA9glages", "Settings") };
+    static const char *const nom[M_N] = { MOT_NOW_PLAYING, MOT_ALBUMS, MOT_ARTISTS, MOT_SONGS, MOT_FAVORITES, MOT_BROWSE, MOT_JOURNAL,
+                                          MOT_SHUFFLE, MOT_SETTINGS };
 
     snprintf(r->text, sizeof r->text, "%s", nom[i]);
     switch (i) {
@@ -514,12 +514,12 @@ static void menu_row(int i, row_t *r)
         if (np_loaded())
             snprintf(r->value, sizeof r->value, g_lect.artiste[0] ? "%.26s" SUR "%s" : "%.50s", g_lect.titre, g_lect.artiste);
         else
-            snprintf(r->value, sizeof r->value, L("Rien pour l" AP "instant", "Nothing yet"));
+            snprintf(r->value, sizeof r->value, MOT_NOTHING_YET);
         break;
-    case M_EXPLORER: snprintf(r->value, sizeof r->value, L("Listes, genres, ann\xC3\xA9" "es, dossiers", "Playlists, genres, years, folders")); break;
-    case M_JOURNAL:  snprintf(r->value, sizeof r->value, L("Tout ce que tu as \xC3\xA9" "cout\xC3\xA9", "Everything you" AP "ve played")); break;
-    case M_HASARD:   snprintf(r->value, sizeof r->value, L("Toute la biblioth\xC3\xA8que, m\xC3\xA9lang\xC3\xA9" "e", "Your whole library, shuffled")); break;
-    case M_REGLAGES: snprintf(r->value, sizeof r->value, L("Son, \xC3\xA9" "cran, Bluetooth, batterie", "Sound, display, Bluetooth, battery")); break;
+    case M_EXPLORER: snprintf(r->value, sizeof r->value, MOT_PLAYLISTS_GENRES_YEARS_FOLDERS); break;
+    case M_JOURNAL:  snprintf(r->value, sizeof r->value, MOT_EVERYTHING_YOUVE_PLAYED); break;
+    case M_HASARD:   snprintf(r->value, sizeof r->value, MOT_YOUR_WHOLE_LIBRARY_SHUFFLED); break;
+    case M_REGLAGES: snprintf(r->value, sizeof r->value, MOT_SOUND_DISPLAY_BLUETOOTH_BATTERY); break;
     default:         lib_compte(i == M_ALBUMS ? LIBV_ALBUMS : i == M_ARTISTES ? LIBV_ARTISTES : i == M_TITRES ? LIBV_TITRES :
                                 LIBV_FAVORIS, r->value, sizeof r->value);
     }
@@ -532,7 +532,7 @@ static void menu_act(int a, int i)
     switch (i) {
     case M_ENCOURS:
         if (!go_np())
-            nav_toast(0, TOAST_TEXT, L("Choisis d" AP "abord un titre", "Pick a song first"));
+            nav_toast(0, TOAST_TEXT, MOT_PICK_A_SONG_FIRST);
         break;
     case M_ALBUMS:   nav_home(); break;
     case M_ARTISTES: lib_ouvre(LIBV_ARTISTES); break;
@@ -557,7 +557,7 @@ static void menu_enter(int first)
 }
 
 const page_t pg_menu = {
-    .name = "menu", .kind = PK_TUILES, .icon = TU_ALBUMS, .live = 1, .keys = k_tuiles_t, .title = "Menu",
+    .name = "menu", .kind = PK_TUILES, .icon = TU_ALBUMS, .live = 1, .keys = k_tuiles_t, .title = MOT_MENU,
     .count = menu_count, .row = menu_row, .act = menu_act, .tuile = menu_tuile, .enter = menu_enter,
 };
 
@@ -567,13 +567,13 @@ static int exp_count(void) { return 4; }
 static int exp_tuile(int i) { return TU_LISTES + i; }
 static void exp_row(int i, row_t *r)
 {
-    static const char *const nom[4] = { L("Listes de lecture", "Playlists"), "Genres", L("Ann\xC3\xA9" "es", "Years"), L("Dossiers", "Folders") };
+    static const char *const nom[4] = { MOT_PLAYLISTS, MOT_GENRES, MOT_YEARS, MOT_FOLDERS };
 
     snprintf(r->text, sizeof r->text, "%s", nom[i]);
     if (i < 3)
         lib_compte(i == 0 ? LIBV_LISTES : i == 1 ? LIBV_GENRES : LIBV_ANNEES, r->value, sizeof r->value);
     else
-        snprintf(r->value, sizeof r->value, L("Les fichiers, tels qu" AP "ils sont rang\xC3\xA9s", "Your files, just as you sorted them"));
+        snprintf(r->value, sizeof r->value, MOT_YOUR_FILES_JUST_AS_YOU_SORTED);
 }
 static void exp_act(int a, int i)
 {
@@ -585,7 +585,7 @@ static void exp_act(int a, int i)
         nav_push(&pg_vols, 0);
 }
 const page_t pg_explorer = {
-    .name = "explorer", .kind = PK_TUILES, .icon = TU_EXPLORER, .live = 1, .keys = k_tuiles_t, .title = L("Explorer", "Browse"),
+    .name = "explorer", .kind = PK_TUILES, .icon = TU_EXPLORER, .live = 1, .keys = k_tuiles_t, .title = MOT_BROWSE,
     .count = exp_count, .row = exp_row, .act = exp_act, .tuile = exp_tuile,
 };
 
@@ -596,8 +596,8 @@ static const uint8_t k_o_np[] = { O_MODE, O_FILE, O_FAV, O_LISTE, O_ALBUM, O_AVA
 static const uint8_t k_o_gen[] = { O_MODE, O_SOMMEIL, O_VERROU };
 extern const page_t pg_info, pg_avance;
 
-const char *const k_modes[4] = { L("Dans l" AP "ordre", "In order"), L("Au hasard", "Shuffle"),
-    L("Ce titre en boucle", "Repeat this song"), L("Tout en boucle", "Repeat all") };
+const char *const k_modes[4] = { MOT_IN_ORDER, MOT_SHUFFLE,
+    MOT_REPEAT_THIS_SONG, MOT_REPEAT_ALL };
 static const uint8_t k_minutes[] = { 0, 15, 30, 45, 60, 90 };
 
 static const uint8_t *opt_ids(int *n)
@@ -611,26 +611,26 @@ static int opt_count(void) { int n; opt_ids(&n); return n; }
 
 static void opt_row(int i, row_t *r)
 {
-    static const char *const nom[O_N] = { L("File d" AP "attente", "Queue"), L("Lecture", "Play mode"), L("Ajouter aux favoris", "Add to favorites"), L("Ajouter \xC3\xA0 une liste", "Add to a playlist"),
-        L("Voir l" AP "album", "Go to the album"), L("Avancer dans le titre", "Jump to a time"), L("Minuterie de sommeil", "Sleep timer"), L("Infos du titre", "Song info"), L("Verrouiller les touches", "Lock the keys"), "Menu" };
+    static const char *const nom[O_N] = { MOT_QUEUE, MOT_PLAY_MODE, MOT_ADD_TO_FAVORITES, MOT_ADD_TO_A_PLAYLIST,
+        MOT_GO_TO_THE_ALBUM, MOT_JUMP_TO_A_TIME, MOT_SLEEP_TIMER, MOT_SONG_INFO, MOT_LOCK_THE_KEYS, MOT_MENU };
     static const uint8_t ic[O_N] = { TU_FILE, TU_REPETE, TU_FAVORIS, TU_LISTES, TU_ALBUMS, TU_AVANCE, TU_LUNE, TU_SYSTEME,
                                      TU_CADENAS, TU_EXPLORER };
     int n, id = opt_ids(&n)[i];
 
     r->id = (uint16_t)id;
     r->icon = ic[id];
-    snprintf(r->text, sizeof r->text, "%s", id == O_FAV && g_lect.favori ? L("Retirer des favoris", "Remove from favorites") : nom[id]);
+    snprintf(r->text, sizeof r->text, "%s", id == O_FAV && g_lect.favori ? MOT_REMOVE_FROM_FAVORITES : nom[id]);
     if (id == O_FILE || id == O_LISTE || id == O_ALBUM || id == O_AVANCE || id == O_INFO || id == O_MENU)
         r->flags = R_CHEV;
     if (id == O_MODE)
         snprintf(r->value, sizeof r->value, "%s", k_modes[queue_mode() & 3]);
     if (id == O_FILE)
-        snprintf(r->value, sizeof r->value, queue_count() > 1 ? L("%u titres", "%u songs") : L("%u titre", "%u song"), (unsigned)queue_count());
+        nombre_dit(r->value, sizeof r->value, queue_count(), MOT_N_SONG, MOT_N_SONGS);
     if (id == O_SOMMEIL) {
         if (g_sommeil)
-            snprintf(r->value, sizeof r->value, L("dans %u min", "in %u min"), (unsigned)((g_sommeil - time_ms()) / 60000u + 1u));
+            snprintf(r->value, sizeof r->value, MOT_SLEEP_IN, (unsigned)((g_sommeil - time_ms()) / 60000u + 1u));
         else
-            snprintf(r->value, sizeof r->value, L("non", "off"));
+            snprintf(r->value, sizeof r->value, MOT_SLEEP_OFF);
     }
 }
 
@@ -660,7 +660,7 @@ static void opt_act(int a, int i)
         break;
     case O_AVANCE:
         if (!player_seekable() || !g_lect.dur)
-            nav_toast(0, TOAST_WARN, L("Ce format ne permet pas d" AP "avancer", "Can" AP "t seek in this format"));
+            nav_toast(0, TOAST_WARN, MOT_CANT_SEEK_IN_THIS_FORMAT);
         else
             nav_push(&pg_avance, 0);
         break;
@@ -680,7 +680,7 @@ static void opt_act(int a, int i)
     case O_VERROU:
         nav_pop();
         g_locked = 1;
-        nav_toast(0, TOAST_TEXT, L("Verrouill\xC3\xA9 : tiens la touche menu", "Locked: hold the menu key"));
+        nav_toast(0, TOAST_TEXT, MOT_LOCKED_HOLD_THE_MENU_KEY);
         break;
     case O_MENU:
         nav_pop_to(nav_find(&pg_np) > 0 ? nav_find(&pg_np) : 1);
@@ -690,11 +690,11 @@ static void opt_act(int a, int i)
 }
 
 const page_t pg_np_opts = {
-    .name = "options", .kind = PK_LIST, .icon = TU_REGLAGES, .live = 1, .keys = k_opts, .title = "Options",
+    .name = "options", .kind = PK_LIST, .icon = TU_REGLAGES, .live = 1, .keys = k_opts, .title = MOT_OPTIONS,
     .count = opt_count, .row = opt_row, .act = opt_act,
 };
 const page_t pg_opts = {
-    .name = "options", .kind = PK_LIST, .icon = TU_REGLAGES, .live = 1, .keys = k_opts, .title = "Options",
+    .name = "options", .kind = PK_LIST, .icon = TU_REGLAGES, .live = 1, .keys = k_opts, .title = MOT_OPTIONS,
     .count = opt_count, .row = opt_row, .act = opt_act,
 };
 
@@ -705,7 +705,7 @@ void sommeil_tic(void)
         if (player_get_state() == PLAYER_PLAYING)
             player_pause();
         log_printf("ui: minuterie : pause");
-        nav_toast(0, TOAST_TEXT, L("Bonne nuit", "Good night"));
+        nav_toast(0, TOAST_TEXT, MOT_GOOD_NIGHT);
     }
 }
 
@@ -763,11 +763,11 @@ static void av_draw(void)
     d_texte(&P_f13, 16, 137, "0:00", GRIS, 0, 0, 32);
     fmt_temps(b, sizeof b, g_lect.dur);
     d_texte(&P_f13, 304, 137, b, GRIS, 0, 2, 32);
-    d_texte(&P_f12, 160, 162, L("Bascule : cinq secondes" SUR "Lecture : aller l\xC3\xA0", "Rocker: five seconds" SUR "Play: go there"), SOMBRE, 300, 1, 32);
+    d_texte(&P_f12, 160, 162, MOT_ROCKER_FIVE_SECONDS_PLAY_GO_THERE, SOMBRE, 300, 1, 32);
 }
 
 const page_t pg_avance = {
-    .name = "avancer", .kind = PK_CUSTOM, .icon = TU_AVANCE, .keys = k_avance, .title = L("Avancer dans le titre", "Jump to a time"),
+    .name = "avancer", .kind = PK_CUSTOM, .icon = TU_AVANCE, .keys = k_avance, .title = MOT_JUMP_TO_A_TIME,
     .act = av_act, .enter = av_enter, .tick = av_tick, .draw = av_draw,
 };
 
@@ -778,7 +778,7 @@ static void q_title(char *o, int cap)
     audio_status_t st;
 
     audio_status(&st);
-    snprintf(o, (unsigned)cap, L("File d" AP "attente" SUR "%u sur %u", "Queue" SUR "%u of %u"), st.seq ? (unsigned)st.track.index + 1u : 0u,
+    snprintf(o, (unsigned)cap, MOT_QUEUE_POSITION, st.seq ? (unsigned)st.track.index + 1u : 0u,
              (unsigned)queue_count());
 }
 static int q_count(void) { return queue_count() - queue_first(); }
@@ -855,14 +855,14 @@ static void vols_row(int i, row_t *r)
     r->id = (uint16_t)sd;
     r->icon = sd ? TU_CARTE : TU_PUCE;
     r->flags = i >= s_nvols ? R_OFF : R_CHEV;
-    snprintf(r->text, sizeof r->text, "%s", sd ? L("Carte microSD", "microSD card") : L("M\xC3\xA9moire interne", "Internal memory"));
+    snprintf(r->text, sizeof r->text, "%s", sd ? MOT_MICROSD_CARD : MOT_INTERNAL_MEMORY);
     if (i >= s_nvols)
-        snprintf(r->value, sizeof r->value, L("pas de carte", "no card"));
+        snprintf(r->value, sizeof r->value, MOT_NO_CARD);
 }
 static void vols_act(int a, int i)
 {
     if (i >= s_nvols) {
-        nav_toast(0, TOAST_WARN, L("Pas de carte microSD", "No microSD card"));
+        nav_toast(0, TOAST_WARN, MOT_NO_MICROSD_CARD);
         return;
     }
     if (a == A_OPEN) {
@@ -871,7 +871,7 @@ static void vols_act(int a, int i)
     }
 }
 const page_t pg_vols = {
-    .name = "dossiers", .kind = PK_LIST, .icon = TU_DOSSIERS, .live = 1, .keys = k_list, .title = L("Dossiers", "Folders"),
+    .name = "dossiers", .kind = PK_LIST, .icon = TU_DOSSIERS, .live = 1, .keys = k_list, .title = MOT_FOLDERS,
     .count = vols_count, .row = vols_row, .act = vols_act,
 };
 
@@ -899,7 +899,7 @@ static void br_row(int i, row_t *r)
     if (i >= s_br_n) {
         r->icon = TU_DOSSIERS;
         r->flags = R_CHEV;
-        snprintf(r->text, sizeof r->text, s_br_more ? L("La suite, \xC3\xA0 partir du %d", "More, from %d on") : L("Revenir au d\xC3\xA9" "but", "Back to the start"), *s_br_at + s_br_n + 1);
+        snprintf(r->text, sizeof r->text, s_br_more ? MOT_MORE_FROM : MOT_BACK_TO_THE_START, *s_br_at + s_br_n + 1);
         return;
     }
     dir = dirlist_is_dir(i);
@@ -913,8 +913,8 @@ static void br_title(char *o, int cap)
 {
     const char *s = strrchr(s_path, '/');
 
-    snprintf(o, (unsigned)cap, "%s", !strcmp(s_path, "/SD") ? L("Carte microSD", "microSD card") : !strcmp(s_path, "/Internal") ?
-             L("M\xC3\xA9moire interne", "Internal memory") : s ? s + 1 : s_path);
+    snprintf(o, (unsigned)cap, "%s", !strcmp(s_path, "/SD") ? MOT_MICROSD_CARD : !strcmp(s_path, "/Internal") ?
+             MOT_INTERNAL_MEMORY : s ? s + 1 : s_path);
 }
 static void br_enter(int first)
 {
@@ -964,8 +964,8 @@ static void br_act(int a, int i)
 }
 static void br_vide(const char **l1, const char **l2)
 {
-    *l1 = L("Dossier vide", "Empty folder");
-    *l2 = L("Pas de musique ici", "No music in here");
+    *l1 = MOT_EMPTY_FOLDER;
+    *l2 = MOT_NO_MUSIC_IN_HERE;
 }
 const page_t pg_br = {
     .name = "dossier", .kind = PK_LIST, .icon = TU_DOSSIERS, .keys = k_list, .title_fn = br_title,
@@ -977,8 +977,8 @@ const page_t pg_br = {
 static int info_count(void) { return 7; }
 static void info_row(int i, row_t *r)
 {
-    static const char *const nom[] = { L("Titre", "Title"), L("Artiste", "Artist"), "Album", L("Dur\xC3\xA9" "e", "Length"), "Format", L("Son", "Sound"),
-        L("Fichier", "File") };
+    static const char *const nom[] = { MOT_TITLE, MOT_ARTIST, MOT_ALBUM, MOT_LENGTH, MOT_FORMAT, MOT_SOUND,
+        MOT_FILE };
     static const char *const codecs[] = { "", "FLAC", "WAV", "MP3", "AIFF", "AAC", "ALAC", "OGG", "OPUS", "WAV",
                                           "AIFF", "WV", "DSD", "APE", "WMA", "WMA", "WMA" };
     audio_status_t st;
@@ -996,15 +996,15 @@ static void info_row(int i, row_t *r)
         if (st.track.kbps)
             snprintf(v, n, "%s" SUR "%u kbit/s", codecs[st.track.codec < 17u ? st.track.codec : 0], (unsigned)st.track.kbps);
         else
-            snprintf(v, n, L("%s" SUR "%u Mo", "%s" SUR "%u MB"), codecs[st.track.codec < 17u ? st.track.codec : 0], (unsigned)(st.track.ref.size >> 20) + 1u);
+            snprintf(v, n, MOT_SIZE_MB, codecs[st.track.codec < 17u ? st.track.codec : 0], (unsigned)(st.track.ref.size >> 20) + 1u);
         break;
-    case 5: snprintf(v, n, L("%u bits" SUR "%u,%u kHz", "%u-bit" SUR "%u.%u kHz"), (unsigned)st.track.bits, (unsigned)(st.track.rate / 1000u),
-                     (unsigned)(st.track.rate % 1000u / 100u)); break;
+    case 5: snprintf(v, n, MOT_BITS_KHZ, (unsigned)st.track.bits, (unsigned)(st.track.rate / 1000u),
+                     (unsigned)(st.track.rate % 1000u / 100u), ""); break;
     case 6: snprintf(v, n, "%s", st.track.name); break;
     }
 }
 const page_t pg_info = {
-    .name = "infos", .kind = PK_LIST, .icon = TU_SYSTEME, .keys = k_opts, .title = L("Infos du titre", "Song info"),
+    .name = "infos", .kind = PK_LIST, .icon = TU_SYSTEME, .keys = k_opts, .title = MOT_SONG_INFO,
     .count = info_count, .row = info_row,
 };
 
@@ -1032,6 +1032,6 @@ static const keydef_t k_home[] = {
     { KEY_BACK, IG_TAP, A_NP }, { 0 }
 };
 const page_t pg_home = {
-    .name = "etagere", .kind = PK_ETAGERE, .icon = TU_ALBUMS, .live = 4, .keys = k_home, .title = "Albums",
+    .name = "etagere", .kind = PK_ETAGERE, .icon = TU_ALBUMS, .live = 4, .keys = k_home, .title = MOT_ALBUMS,
     .count = h_count, .row = h_row, .act = h_act, .enter = h_enter, .tick = h_tick, .couv = h_couv, .saut = h_saut, .vide = h_vide,
 };

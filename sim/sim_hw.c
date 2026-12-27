@@ -292,11 +292,12 @@ int d_donnees(const uint8_t *bloc, uint32_t n);
 #include "ui/dessin.h"
 uint32_t module_ou(const char *name);              /* sim_storage.c */
 extern const uint32_t k_donnees_n;                 /* the letters' size: the cache gets what the device has left */
+#define FENETRE 102400u                            /* firmware_ap.ld: the letters' window */
 int text_fonts_load(void)
 {
-    static uint32_t ram[(99840u - FOND_RAM) / 4u];
+    static uint32_t ram[(FENETRE - FOND_RAM - MOTS_PLACE) / 4u];
 
-    d_monde(module_ou("monde"), (uint8_t *)ram, 99840u - FOND_RAM - k_donnees_n);
+    d_monde(module_ou("monde"), (uint8_t *)ram, FENETRE - FOND_RAM - MOTS_PLACE - k_donnees_n);
     return d_donnees((const uint8_t *)k_donnees, 99840u);
 }
 #else

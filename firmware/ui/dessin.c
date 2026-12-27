@@ -2,6 +2,10 @@
  * dessin.c -- Console : le dessin (voir dessin.h). Porte depuis maquette/dessin.js, sans virgule flottante.
  */
 #include <string.h>
+#ifdef RECHORD_SIM
+#include <stdio.h>
+#include <stdlib.h>
+#endif
 
 #include "audio/audio.h"
 #include "drivers/display.h"
@@ -568,14 +572,18 @@ enum { PLAT = -1, OMBRE = -2 };
 static __attribute__((noinline)) unsigned quatre(const uint8_t *px, uint32_t o) { return px[o >> 1] >> (o & 1 ? 4 : 0) & 15; }
 static void glyphe(int id, int x, int y, int t, uint16_t c, int c2, unsigned a)
 {
-    int v = t > 36 ? 0 : t > 20 ? 1 : 2, n = v == 0 ? 50 : v == 1 ? 36 : 20, suite = 0, rang = -1;
-    const glyphe_tuile_t *g = g_tuiles + id * 3 + v;
+    int v = t > 36 ? 0 : t > 20 ? 1 : 2, n, suite = 0, rang = -1;
+    const glyphe_tuile_t *g = g_tuiles + id * 3;
     const uint8_t *px;
     uint32_t nc[16], o = 0;
     uint8_t na[16], li[50], val = 0;                      /* li : la rangee du dessin en cours */
 
     if (!g_tuiles)
         return;
+    while (!g[v].h && v < 2)                              /* (pas dessinee si grand : outils/glyphes.mjs EN) */
+        v++;
+    g += v;
+    n = v == 0 ? 50 : v == 1 ? 36 : 20;
     px = g_tuiles_px + g->off;
     x += P.ox - t / 2;
     y += P.oy - t / 2;
@@ -934,6 +942,17 @@ int d_texte(const police_t *p, int x, int y, const char *s, uint16_t c, int max,
         return 0;
     if (max > 0)
         n = tient(p, s, max);
+#ifdef RECHORD_SIM
+    {                                                     /* COUPES=1 : dit les textes coupes, ou qui sortent de l'ecran */
+        static int dit = -1;
+        int w = largeur(p, s, -1), x0 = x - (pose == 1 ? w / 2 : pose == 2 ? w : 0);
+
+        if (dit < 0)
+            dit = getenv("COUPES") != NULL;
+        if (dit && (n >= 0 || (max <= 0 && *s && x > 0 && x < LARG && (x0 < 0 || x0 + w > LARG))))
+            fprintf(stderr, "COUPE %s de %d px sur %d : %s\n", n >= 0 ? "..." : "bord", w, max, s);
+    }
+#endif
     return d_texte_n(p, x, y, s, n, n < 0 ? NULL : POINTS, c, pose, a);
 }
 

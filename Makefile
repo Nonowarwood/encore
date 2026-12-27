@@ -167,7 +167,7 @@ cfw-ap: $(CFW_ELF)
 
 # BOARD (and REVERSE_LISTS, SWAP_VOLUME, PROGRAMS) are compile flags the dependency files don't see: a stamp
 # per combination makes switching any of them rebuild every object.
-CFW_BOARD_STAMP := $(CFW_BUILD_DIR)/.board-$(BOARD)$(if $(filter 1,$(REVERSE_LISTS)),-rl)$(if $(filter 1,$(SWAP_VOLUME)),-sv)$(if $(filter 1,$(PROGRAMS)),-prg)$(if $(filter en,$(LANGUE)),-en)$(if $(filter 1,$(PUBLIC)),-public)
+CFW_BOARD_STAMP := $(CFW_BUILD_DIR)/.board-$(BOARD)$(if $(filter 1,$(REVERSE_LISTS)),-rl)$(if $(filter 1,$(SWAP_VOLUME)),-sv)$(if $(filter 1,$(PROGRAMS)),-prg)$(if $(filter 1,$(PUBLIC)),-public)
 $(CFW_BOARD_STAMP):
 	@$(MKDIR_P) $(dir $@)
 	@rm -f $(CFW_BUILD_DIR)/.board-*
@@ -185,6 +185,11 @@ $(CFW_BUILD_DIR)/objs/%.o: %.c $(CFW_BOARD_STAMP)
 # overlay as a module blob (tools/ovl_pack.py sets its length and CRC).
 CFW_RES_ELF := $(CFW_BUILD_DIR)/rechord_ap_res.elf
 CFW_MAP := $(CFW_BUILD_DIR)/rechord_ap.map
+# The words (firmware/ui/langues): made again at every make, only written when they changed.
+ifneq ($(shell $(PYTHON) tools/langues.py),ok)
+$(error tools/langues.py: see above)
+endif
+LANGUES_MODULES := $(foreach f,$(wildcard build/langues/m_*.bin),--module $(basename $(notdir $(f)))=$(f))
 ovl_name = $(word 1,$(subst :, ,$(1)))
 ovl_mod = $(word 2,$(subst :, ,$(1)))
 CFW_OVL_MODULES := $(foreach o,$(AP_OVLS),--module $(call ovl_mod,$(o))=$(CFW_BUILD_DIR)/$(call ovl_mod,$(o)).bin)
@@ -210,7 +215,7 @@ UPDATE_IMG := $(if $(filter 8g,$(BOARD)),HIFIEC90.IMG,$(if $(filter 1,$(PUBLIC))
 # Console's letters and drawings (outils/donnees.py), loaded at boot by
 # firmware/drivers/text_load.c into the fonts window (firmware_ap.ld).
 TEXT_FONTS := firmware/ui/donnees.bin
-TEXT_FONTS_MAX := 99840
+TEXT_FONTS_MAX := 86016
 # The stock IMG the 33 MB intermediate is spliced into (tools/make_fw1.py --stock; only our fw1 goes from
 # it into the 5 MB update file, whose header the tool writes itself). Paths may contain spaces.
 STOCK_IMG ?= $(if $(filter 1,$(PUBLIC)),none,stock/3.7.0/ECHO MINI V3.7.0/HIFIEC37.IMG)
@@ -221,7 +226,7 @@ cfw-img: $(CFW_ELF) $(COREB_BINS) $(TEXT_FONTS)
 	    { echo "$(TEXT_FONTS) is over the fonts window ($(TEXT_FONTS_MAX) B, firmware_ap.ld)"; exit 1; }
 	$(PYTHON) tools/make_fw1.py $(CFW_RES_ELF) -o $(SORTIE)/ReChord_AP.IMG --stock "$(STOCK_IMG)" \
 	    $(if $(FONT_IMG),--fonts "$(FONT_IMG)") $(COREB_MODULES) \
-	    --module fonts=$(TEXT_FONTS) $(CFW_OVL_MODULES) --module monde=firmware/ui/monde.bin
+	    --module fonts=$(TEXT_FONTS) $(CFW_OVL_MODULES) $(LANGUES_MODULES) --module monde=firmware/ui/monde.bin
 	cp $(SORTIE)/ReChord_AP5M.IMG $(SORTIE)/$(UPDATE_IMG)
 	@echo "  update file for the $(BOARD) board: $(SORTIE)/$(UPDATE_IMG)"
 

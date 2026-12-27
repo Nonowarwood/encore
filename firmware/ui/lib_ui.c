@@ -245,7 +245,7 @@ static int start_play(void)
         }
         rc = player_open_list((int)P.n, (int)P.start, get_entry, s_src);
         if (s_missing)
-            nav_toast(0, TOAST_WARN, s_missing > 1 ? L("%d titres introuvables", "%d songs not found") : L("%d titre introuvable", "%d song not found"), s_missing);
+            nav_toast(0, TOAST_WARN, s_missing > 1 ? MOT_SONGS_NOT_FOUND : MOT_ONE_SONG_NOT_FOUND, s_missing);
         return rc;
     }
     if (P.mode == P_RANGE && get_row((int)P.start, &r, &kind) == 0 && lib_ref_path(&r, s_src, sizeof s_src) == 0 &&
@@ -277,11 +277,11 @@ static void play_go(const char *name)
     if (!P.from_list || m3u_open(P.list) >= 0)
         m = queue_insert(next, (int)P.lim, P.from_list ? get_entry : get_row);
     if (!m)
-        nav_toast(0, TOAST_WARN, s_missing ? L("Titre introuvable", "Song not found") : L("La file d" AP "attente est pleine", "The queue is full"));
+        nav_toast(0, TOAST_WARN, s_missing ? MOT_SONG_NOT_FOUND : MOT_THE_QUEUE_IS_FULL);
     else if ((uint32_t)m < P.lim)
-        nav_toast(0, TOAST_WARN, L("%d titres sur %u : la file est pleine", "%d songs of %u: the queue is full"), m, (unsigned)P.lim);
+        nav_toast(0, TOAST_WARN, MOT_QUEUE_FULL_AFTER, m, (unsigned)P.lim);
     else
-        nav_toast(0, TOAST_TEXT, next ? L("Ensuite" DOT "%s", "Up next" DOT "%s") : L("Dans la file" DOT "%s", "In the queue" DOT "%s"), name);
+        nav_toast(0, TOAST_TEXT, next ? MOT_UP_NEXT : MOT_IN_THE_QUEUE, name);
 }
 
 /* The queue reached its last track: the list's next ones (services/queue.c queue_more). */
@@ -325,7 +325,7 @@ static void play_list(int k, int at, const char *name)
     int n = m3u_open(k), lo = 0, all = n;
 
     if (n <= 0) {
-        nav_toast(0, TOAST_TEXT, L("Cette liste est vide", "This playlist is empty"));
+        nav_toast(0, TOAST_TEXT, MOT_THIS_PLAYLIST_IS_EMPTY);
         return;
     }
     if (n > Q_MAX) {
@@ -409,7 +409,7 @@ static struct {
     uint32_t first, n, done, added, skipped;
 } A;
 
-static const char *nom_liste(int k) { return g_lists[k].fav ? L("Favoris", "Favorites") : g_lists[k].name; }
+static const char *nom_liste(int k) { return g_lists[k].fav ? MOT_FAVORITES : g_lists[k].name; }
 
 static int add_track(int k, const lib_row_t *r)
 {
@@ -430,11 +430,11 @@ static int add_track(int k, const lib_row_t *r)
 static void add_rows(int k, int vol, uint32_t first, uint32_t n)
 {
     if (!g_lib.writable[lib_lists_vol()]) {
-        nav_toast(0, TOAST_WARN, L("Impossible d" AP "\xC3\xA9" "crire les listes ici", "Can" AP "t save playlists here"));
+        nav_toast(0, TOAST_WARN, MOT_CANT_SAVE_PLAYLISTS_HERE);
         return;
     }
     if (A.on) {
-        nav_toast(0, TOAST_TEXT, L("J" AP "ajoute encore les pr\xC3\xA9" "c\xC3\xA9" "dents", "Still adding the last ones"));
+        nav_toast(0, TOAST_TEXT, MOT_STILL_ADDING_THE_LAST_ONES);
         return;
     }
     memset(&A, 0, sizeof A);
@@ -472,11 +472,11 @@ int lib_add_step(uint32_t us)
     A.on = 0;
     s_nfav = -1;
     if (A.added + A.skipped < A.n)
-        nav_toast(0, TOAST_WARN, L("%u ajout\xC3\xA9s, %u impossibles", "%u added, %u couldn" AP "t be"), (unsigned)A.added, (unsigned)(A.n - A.added - A.skipped));
+        nav_toast(0, TOAST_WARN, MOT_SOME_NOT_ADDED, (unsigned)A.added, (unsigned)(A.n - A.added - A.skipped));
     else if (A.added)
-        nav_toast(0, TOAST_TEXT, A.added > 1 ? L("%u titres dans %s", "%u songs added to %s") : L("%u titre dans %s", "%u song added to %s"), (unsigned)A.added, nom_liste(A.list));
+        nav_toast(0, TOAST_TEXT, A.added > 1 ? MOT_SONGS_ADDED_TO : MOT_SONG_ADDED_TO, (unsigned)A.added, nom_liste(A.list));
     else
-        nav_toast(0, TOAST_TEXT, L("D\xC3\xA9j\xC3\xA0 dans %s", "Already in %s"), nom_liste(A.list));
+        nav_toast(0, TOAST_TEXT, MOT_ALREADY_IN, nom_liste(A.list));
     return 1;
 }
 
@@ -528,7 +528,7 @@ static void view_row(int i, row_t *r)
     }
     rc = view_rd(c, i, &x, &sec);
     if (rc == -1) {
-        snprintf(r->text, sizeof r->text, L("Tous les titres", "All songs"));
+        snprintf(r->text, sizeof r->text, MOT_ALL_SONGS);
         return;
     }
     if (rc)
@@ -542,12 +542,10 @@ static void view_row(int i, row_t *r)
         if (playing(&x.ref))
             r->flags |= R_PLAYING;
     } else {
-        put(r->text, sizeof r->text, x.s1, est_album(sec) ? L("Album inconnu", "Unknown album") : sec == LS_ARTISTS ? L("Artiste inconnu", "Unknown artist") :
-            sec == LS_YEARS ? L("Sans ann\xC3\xA9" "e", "No year") : L("Sans genre", "No genre"));
+        put(r->text, sizeof r->text, x.s1, est_album(sec) ? MOT_UNKNOWN_ALBUM : sec == LS_ARTISTS ? MOT_UNKNOWN_ARTIST :
+            sec == LS_YEARS ? MOT_NO_YEAR : MOT_NO_GENRE);
     }
 }
-
-static const char *pluriel(unsigned n, const char *un, const char *des) { return L(n > 1, n != 1) ? des : un; }
 
 /* La pochette de la premiere piste k de l'index. */
 static void couv_piste(int vol, uint32_t k, couv_t *o)
@@ -580,7 +578,7 @@ static void view_couv(int i, couv_t *o, char *l1, char *l2)
     rc = view_rd(c, i, &x, &sec);
     if (rc == -1) {
         couv_piste(c->vol, c->a_first, o);
-        snprintf(l1, LEGENDE, "%u %s", (unsigned)c->d, pluriel(c->d, L("titre", "song"), L("titres", "songs")));
+        nombre_dit(l1, LEGENDE, c->d, MOT_N_SONG, MOT_N_SONGS);
         return;
     }
     if (rc)
@@ -590,7 +588,7 @@ static void view_couv(int i, couv_t *o, char *l1, char *l2)
     case LS_ALBTRK:
     case LS_SONGS:
         pochette(&x.ref, o);
-        put(l1, LEGENDE, x.s2, L("Artiste inconnu", "Unknown artist"));
+        put(l1, LEGENDE, x.s2, MOT_UNKNOWN_ARTIST);
         if (c->kind == V_ALBUM)
             fmt_temps(d, sizeof d, c->d);
         else if (x.dur)
@@ -602,21 +600,21 @@ static void view_couv(int i, couv_t *o, char *l1, char *l2)
         break;
     case LS_ARTISTS:
         couv_piste(c->vol, x.a, o);
-        snprintf(l1, LEGENDE, "%u %s", (unsigned)x.d, pluriel(x.d, "album", "albums"));
-        snprintf(l2, LEGENDE, "%u %s", (unsigned)x.b, pluriel(x.b, L("titre", "song"), L("titres", "songs")));
+        nombre_dit(l1, LEGENDE, x.d, MOT_N_ALBUM, MOT_N_ALBUMS);
+        nombre_dit(l2, LEGENDE, x.b, MOT_N_SONG, MOT_N_SONGS);
         break;
     case LS_GENRES:
     case LS_YEARS:
         if (!rd(c->vol, sec - 1, x.c, &y))
             couv_piste(c->vol, y.a, o);
-        snprintf(l1, LEGENDE, "%u %s", (unsigned)x.d, pluriel(x.d, "album", "albums"));
+        nombre_dit(l1, LEGENDE, x.d, MOT_N_ALBUM, MOT_N_ALBUMS);
         break;
     default:                             /* (les mots d'abord : couv_piste relit une ligne a leur place) */
-        put(l1, LEGENDE, x.s2, L("Artiste inconnu", "Unknown artist"));
+        put(l1, LEGENDE, x.s2, MOT_UNKNOWN_ARTIST);
         if (x.year)
-            snprintf(l2, LEGENDE, "%u" DOT "%u %s", x.year, (unsigned)x.b, pluriel(x.b, L("titre", "song"), L("titres", "songs")));
+            nombre_dit(l2 + snprintf(l2, LEGENDE, "%u" DOT, x.year), LEGENDE - 12, x.b, MOT_N_SONG, MOT_N_SONGS);
         else
-            snprintf(l2, LEGENDE, "%u %s", (unsigned)x.b, pluriel(x.b, L("titre", "song"), L("titres", "songs")));
+            nombre_dit(l2, LEGENDE, x.b, MOT_N_SONG, MOT_N_SONGS);
         couv_piste(c->vol, x.a, o);
         break;
     }
@@ -649,7 +647,7 @@ static void ouvre_album(int vol, const lib_row_t *x, int joue)
     ctx_t *n;
     lib_row_t t;
 
-    put(nm, sizeof nm, x->s1, L("Album inconnu", "Unknown album"));
+    put(nm, sizeof nm, x->s1, MOT_UNKNOWN_ALBUM);
     if (joue || x->b == 1) {
         if (!joue && !rd(vol, LS_ALBTRK, x->a, &t)) {
             if (deja(&t.ref))
@@ -676,13 +674,13 @@ static void fav_bascule(const char *path, const char *title, const char *artist,
     int k;
 
     if (!g_lib.writable[lib_lists_vol()]) {
-        nav_toast(0, TOAST_WARN, L("Impossible d" AP "\xC3\xA9" "crire les favoris ici", "Can" AP "t save favorites here"));
+        nav_toast(0, TOAST_WARN, MOT_CANT_SAVE_FAVORITES_HERE);
         return;
     }
     if (!g_nlists)
         m3u_lists();
     if (m3u_has(0, path) && (k = fav_index(path)) >= 0) {
-        nav_toast(0, TOAST_TEXT, m3u_remove(0, k) ? L("Impossible de le retirer", "Can" AP "t remove it") : L("Retir\xC3\xA9 des favoris", "Removed from favorites"));
+        nav_toast(0, TOAST_TEXT, m3u_remove(0, k) ? MOT_CANT_REMOVE_IT : MOT_REMOVED_FROM_FAVORITES);
     } else {
         static m3u_ent_t n;
 
@@ -690,7 +688,7 @@ static void fav_bascule(const char *path, const char *title, const char *artist,
         snprintf(n.title, sizeof n.title, "%s", title);
         snprintf(n.artist, sizeof n.artist, "%s", artist);
         n.dur = dur;
-        nav_toast(0, TOAST_TEXT, m3u_append(0, &n, 1) ? L("Impossible de l" AP "ajouter", "Can" AP "t add it") : L("Dans tes favoris", "Added to favorites"));
+        nav_toast(0, TOAST_TEXT, m3u_append(0, &n, 1) ? MOT_CANT_ADD_IT : MOT_ADDED_TO_FAVORITES);
     }
     (void)e;
     s_nfav = -1;
@@ -738,7 +736,7 @@ static void open_row(ctx_t *c, int i, int hold)
     }
     if (rc)
         return;
-    put(nm, sizeof nm, x.s1, sec == LS_ARTISTS ? L("Artiste inconnu", "Unknown artist") : sec == LS_GENRES ? L("Sans genre", "No genre") : "?");
+    put(nm, sizeof nm, x.s1, sec == LS_ARTISTS ? MOT_UNKNOWN_ARTIST : sec == LS_GENRES ? MOT_NO_GENRE : "?");
     switch (sec) {
     case LS_ALBTRK:
     case LS_SONGS:
@@ -895,11 +893,11 @@ static int view_saut(int i, int sens, char *mot, int cap)
 static void view_vide(const char **l1, const char **l2)
 {
     if (C()->kind == V_LIST && !C()->list) {
-        *l1 = L("Pas encore de favoris", "No favorites yet");
-        *l2 = L("Tiens la touche lecture sur un titre", "Hold the play key on a song");
+        *l1 = MOT_NO_FAVORITES_YET;
+        *l2 = MOT_HOLD_THE_PLAY_KEY_ON_A;
     } else if (C()->kind == V_LIST) {
-        *l1 = L("Liste vide", "Empty playlist");
-        *l2 = L("Tiens la touche menu sur un titre pour l" AP "ajouter", "Hold the menu key on a song to add it");
+        *l1 = MOT_EMPTY_PLAYLIST;
+        *l2 = MOT_HOLD_THE_MENU_KEY_ON_A;
     }
 }
 
@@ -918,7 +916,7 @@ static void lists_row(int i, row_t *r)
     r->id = (uint16_t)i;
     if (i == 0) {
         r->icon = TU_AJOUTER;
-        snprintf(r->text, sizeof r->text, L("Nouvelle liste", "New playlist"));
+        snprintf(r->text, sizeof r->text, MOT_NEW_PLAYLIST);
         if (!g_lib.writable[lib_lists_vol()])
             r->flags = R_OFF;
         return;
@@ -940,7 +938,7 @@ static int cree(const char *nom)
     int k = m3u_create(nom);
 
     if (k < 0)
-        nav_toast(0, TOAST_WARN, L("Impossible de cr\xC3\xA9" "er une liste ici", "Can" AP "t make a playlist here"));
+        nav_toast(0, TOAST_WARN, MOT_CANT_MAKE_A_PLAYLIST_HERE);
     return k;
 }
 
@@ -955,7 +953,7 @@ static void lists_act(int a, int i)
             return;
         list_reload();
         nav_set_cursor(k);
-        nav_toast(0, TOAST_TEXT, L("%s cr\xC3\xA9\xC3\xA9" "e", "%s created"), g_lists[k].name);
+        nav_toast(0, TOAST_TEXT, MOT_CREATED, g_lists[k].name);
         return;
     }
     if (a == A_OPEN_HOLD)
@@ -972,7 +970,7 @@ static void lists_enter(int first)
 }
 
 const page_t pg_llists = {
-    .name = "listes", .kind = PK_LIST, .icon = TU_LISTES, .keys = k_list, .title = L("Listes de lecture", "Playlists"),
+    .name = "listes", .kind = PK_LIST, .icon = TU_LISTES, .keys = k_list, .title = MOT_PLAYLISTS,
     .count = lists_count, .row = lists_row, .act = lists_act, .enter = lists_enter, .tick = lists_tick,
     .options = &pg_lopts,
 };
@@ -995,8 +993,8 @@ static void add_to(int k)
         int rc = g_lists[k].fav && m3u_has(k, B.one.path) ? 1 : m3u_append(k, &B.one, 1);
 
         s_nfav = -1;
-        nav_toast(0, rc ? TOAST_WARN : TOAST_TEXT, rc == 1 ? L("D\xC3\xA9j\xC3\xA0 dans %s", "Already in %s") :
-                  rc ? L("Impossible de l" AP "ajouter \xC3\xA0 %s", "Can" AP "t add it to %s") : L("Ajout\xC3\xA9 \xC3\xA0 %s", "Added to %s"), nom_liste(k));
+        nav_toast(0, rc ? TOAST_WARN : TOAST_TEXT, rc == 1 ? MOT_ALREADY_IN :
+                  rc ? MOT_CANT_ADD_IT_TO : MOT_ADDED_TO, nom_liste(k));
     }
 }
 
@@ -1117,9 +1115,9 @@ static int opt_count(void) { return s_on; }
 
 static void opt_row(int i, row_t *r)
 {
-    static const char *const names[O_N] = { L("Lire", "Play"), L("Lire au hasard", "Shuffle"), L("Ajouter aux favoris", "Add to favorites"), L("Retirer des favoris", "Remove from favorites"),
-                                            L("Ajouter \xC3\xA0 une liste", "Add to a playlist"), L("Retirer de la liste", "Remove from the playlist"), L("Monter d" AP "une place", "Move up"), L("Descendre d" AP "une place", "Move down"),
-                                            L("Renommer", "Rename"), L("Supprimer la liste", "Delete the playlist"), L("Lire juste apr\xC3\xA8s", "Play next"), L("Ajouter \xC3\xA0 la file", "Add to the queue") };
+    static const char *const names[O_N] = { MOT_PLAY, MOT_PLAY_SHUFFLED, MOT_ADD_TO_FAVORITES, MOT_REMOVE_FROM_FAVORITES,
+                                            MOT_ADD_TO_A_PLAYLIST, MOT_REMOVE_FROM_THE_PLAYLIST, MOT_MOVE_UP, MOT_MOVE_DOWN,
+                                            MOT_RENAME, MOT_DELETE_THE_PLAYLIST, MOT_PLAY_NEXT, MOT_ADD_TO_THE_QUEUE };
     static const uint8_t icons[O_N] = { TU_ENCOURS, TU_HASARD, TU_FAVORIS, TU_FAVORIS, TU_LISTES, TU_RETIRER,
                                         TU_AVANCE, TU_AVANCE, TU_CRAYON, TU_RETIRER, TU_SUIVANT, TU_FILE };
     int id = s_oids[i < s_on ? i : 0];
@@ -1130,12 +1128,12 @@ static void opt_row(int i, row_t *r)
     if (id == O_ADDPL || id == O_RENAME)
         r->flags = R_CHEV;
     if (id == O_FAV && B.what == AB_ROWS && B.n > 1)
-        snprintf(r->value, sizeof r->value, L("%u titres", "%u songs"), (unsigned)B.n);
+        nombre_dit(r->value, sizeof r->value, B.n, MOT_N_SONG, MOT_N_SONGS);
 }
 
 static void opt_title(char *o, int cap)
 {
-    snprintf(o, (unsigned)cap, "%s", B.name[0] ? B.name : B.one.title[0] ? B.one.title : "Options");
+    snprintf(o, (unsigned)cap, "%s", B.name[0] ? B.name : B.one.title[0] ? B.one.title : MOT_OPTIONS);
 }
 
 static int fav_index(const char *path)   /* its entry in the favourites, -1 */
@@ -1199,13 +1197,13 @@ static void opt_act(int a, int i)
 
         nav_pop();
         if (lib_ref_path(&s_orow.ref, s_e.path, sizeof s_e.path) == 0 && (k = fav_index(s_e.path)) >= 0 && m3u_remove(0, k) == 0)
-            nav_toast(0, TOAST_TEXT, L("Retir\xC3\xA9 des favoris", "Removed from favorites")), s_nfav = -1;
+            nav_toast(0, TOAST_TEXT, MOT_REMOVED_FROM_FAVORITES), s_nfav = -1;
         else
-            nav_toast(0, TOAST_WARN, L("Impossible de le retirer", "Can" AP "t remove it"));
+            nav_toast(0, TOAST_WARN, MOT_CANT_REMOVE_IT);
         break;
     }
     case O_ADDPL:
-        push(&pg_lpick, V_PICK, b->vol, 0, 0, 0, L("Ajouter \xC3\xA0 une liste", "Add to a playlist"));
+        push(&pg_lpick, V_PICK, b->vol, 0, 0, 0, MOT_ADD_TO_A_PLAYLIST);
         break;
     case O_REMOVE:
     case O_UP:
@@ -1216,7 +1214,7 @@ static void opt_act(int a, int i)
         rc = id == O_REMOVE ? m3u_remove(k, cur) : m3u_move(k, cur, id == O_UP ? -1 : 1);
         list_reload();
         if (rc)
-            nav_toast(0, TOAST_WARN, L("Impossible de changer la liste", "Can" AP "t change the playlist"));
+            nav_toast(0, TOAST_WARN, MOT_CANT_CHANGE_THE_PLAYLIST);
         else if (id != O_REMOVE)
             nav_set_cursor(cur + (id == O_UP ? -1 : 1));
         break;
@@ -1249,7 +1247,7 @@ static void pick_row(int i, row_t *r)
 {
     r->id = (uint16_t)i;
     r->icon = i ? TU_LISTES : TU_AJOUTER;
-    snprintf(r->text, sizeof r->text, "%s", i ? g_lists[i].name : L("Nouvelle liste", "New playlist"));
+    snprintf(r->text, sizeof r->text, "%s", i ? g_lists[i].name : MOT_NEW_PLAYLIST);
     if (!i && B.name[0] && B.what == AB_ROWS && B.n > 1)
         snprintf(r->value, sizeof r->value, "%s", B.name);
 }
@@ -1273,7 +1271,7 @@ static void pick_enter(int first)
 }
 
 const page_t pg_lpick = {
-    .name = "ajouter", .kind = PK_LIST, .icon = TU_LISTES, .keys = k_opts, .title = L("Ajouter \xC3\xA0 une liste", "Add to a playlist"),
+    .name = "ajouter", .kind = PK_LIST, .icon = TU_LISTES, .keys = k_opts, .title = MOT_ADD_TO_A_PLAYLIST,
     .count = pick_count, .row = pick_row, .act = pick_act, .enter = pick_enter,
 };
 
@@ -1307,8 +1305,8 @@ static void txt_draw(void)
             c_pastille(143, 86, 34, 38);
         d_texte(k ? &P_s17 : &P_s20, 160 + k * 27, 112, b, k ? mele(GRIS, HEX(0x202020), (unsigned)d * 5) : BLANC, 0, 1, 32);
     }
-    d_texte(&P_f12, 160, 146, L("Lecture : \xC3\xA9" "crire" DOT "Retour : effacer", "Play: type" DOT "Back: delete"), GRIS, 300, 1, 32);
-    d_texte(&P_f12, 160, 162, L("Menu : terminer" DOT "Tenir lecture : Aa", "Menu: done" DOT "Hold play: Aa"), SOMBRE, 300, 1, 32);
+    d_texte(&P_f12, 160, 146, MOT_PLAY_TYPE_BACK_DELETE, GRIS, 300, 1, 32);
+    d_texte(&P_f12, 160, 162, MOT_MENU_DONE_HOLD_PLAY_AA, SOMBRE, 300, 1, 32);
 }
 
 static void txt_act(int a, int i)
@@ -1364,7 +1362,7 @@ static void txt_act(int a, int i)
         rc = m3u_rename(k, nm);
         m3u_lists();
         list_reload();
-        nav_toast(0, rc ? TOAST_WARN : TOAST_TEXT, rc ? L("Impossible de la renommer", "Can" AP "t rename it") : L("Renomm\xC3\xA9" "e : %s", "Renamed: %s"), nm);
+        nav_toast(0, rc ? TOAST_WARN : TOAST_TEXT, rc ? MOT_CANT_RENAME_IT : MOT_RENAMED, nm);
         return;
     }
     default:
@@ -1383,7 +1381,7 @@ static void txt_enter(int first)
 }
 
 const page_t pg_ltext = {
-    .name = "renommer", .kind = PK_CUSTOM, .icon = TU_CRAYON, .keys = k_txt, .title = L("Renommer la liste", "Rename the playlist"),
+    .name = "renommer", .kind = PK_CUSTOM, .icon = TU_CRAYON, .keys = k_txt, .title = MOT_RENAME_THE_PLAYLIST,
     .act = txt_act, .enter = txt_enter, .draw = txt_draw,
 };
 
@@ -1394,14 +1392,14 @@ static void ask_row(int i, row_t *r)
 {
     r->id = (uint16_t)i;
     r->icon = i ? TU_COCHE : TU_RETIRER;
-    snprintf(r->text, sizeof r->text, "%s", i ? L("La garder", "Keep it") : L("La supprimer", "Delete it"));
+    snprintf(r->text, sizeof r->text, "%s", i ? MOT_KEEP_IT : MOT_DELETE_IT);
 }
 static void ask_enter(int first)
 {
     static char l1[64];
 
-    snprintf(l1, sizeof l1, L("Supprimer %s ?", "Delete %s?"), C()->name);
-    g_question = (struct question){ l1, L("Les titres restent, seule la liste part", "The songs stay, only the list goes"), TU_RETIRER };
+    snprintf(l1, sizeof l1, MOT_DELETE, C()->name);
+    g_question = (struct question){ l1, MOT_THE_SONGS_STAY_ONLY_THE_LIST, TU_RETIRER };
     if (first)
         nav_set_cursor(1);
 }
@@ -1417,12 +1415,12 @@ static void ask_act(int a, int i)
 
         m3u_lists();
         list_reload();
-        nav_toast(0, rc ? TOAST_WARN : TOAST_TEXT, rc ? L("Impossible de la supprimer", "Can" AP "t delete it") : L("Liste supprim\xC3\xA9" "e", "Playlist deleted"));
+        nav_toast(0, rc ? TOAST_WARN : TOAST_TEXT, rc ? MOT_CANT_DELETE_IT : MOT_PLAYLIST_DELETED);
     }
 }
 
 const page_t pg_lask = {
-    .name = "supprimer", .kind = PK_QUESTION, .icon = TU_LISTES, .keys = k_question, .title = L("Listes de lecture", "Playlists"),
+    .name = "supprimer", .kind = PK_QUESTION, .icon = TU_LISTES, .keys = k_question, .title = MOT_PLAYLISTS,
     .count = ask_count, .row = ask_row, .act = ask_act, .enter = ask_enter,
 };
 
@@ -1447,15 +1445,15 @@ static void etagere_vide(const char **l1, const char **l2)
     int bv, pct;
 
     if (lib_busy(&bv, &pct)) {
-        snprintf(b, sizeof b, L("%d %%", "%d%%"), pct);
-        *l1 = L("Je range ta musique\xE2\x80\xA6", "Sorting your music\xE2\x80\xA6");
+        snprintf(b, sizeof b, MOT_PERCENT, (unsigned)pct);
+        *l1 = MOT_SORTING_YOUR_MUSIC;
         *l2 = b;
     } else if (!g_lib.mounted[1]) {
-        *l1 = L("Pas de carte microSD", "No microSD card");
-        *l2 = L("Glisse la tienne pour retrouver ta musique", "Slide yours in to get your music back");
+        *l1 = MOT_NO_MICROSD_CARD;
+        *l2 = MOT_SLIDE_YOURS_IN_TO_GET_YOUR;
     } else {
-        *l1 = L("Pas encore de musique", "No music yet");
-        *l2 = L("Copie tes albums sur la carte", "Copy your albums onto the card");
+        *l1 = MOT_NO_MUSIC_YET;
+        *l2 = MOT_COPY_YOUR_ALBUMS_ONTO_THE_CARD;
     }
 }
 
@@ -1537,7 +1535,7 @@ void lib_ui_np(int what)
         int v = g_lect.ref.vol, i = album_en_cours(v, LS_ARTALB, -1, &x);
 
         if (i < 0) {
-            nav_toast(0, TOAST_WARN, L("Son album n" AP "est pas dans la biblioth\xC3\xA8que", "Its album isn" AP "t in the library"));
+            nav_toast(0, TOAST_WARN, MOT_ITS_ALBUM_ISNT_IN_THE_LIBRARY);
             return;
         }
         nav_home();
@@ -1548,7 +1546,7 @@ void lib_ui_np(int what)
     if (!g_nlists)
         m3u_lists();
     if (np_entry(&s_e)) {
-        nav_toast(0, TOAST_WARN, L("Je ne retrouve pas ce titre", "Can" AP "t find that song anymore"));
+        nav_toast(0, TOAST_WARN, MOT_CANT_FIND_THAT_SONG_ANYMORE);
         return;
     }
     if (what == LIB_NP_FAV) {
@@ -1560,7 +1558,7 @@ void lib_ui_np(int what)
         return;
     }
     if (!g_lib.writable[lib_lists_vol()]) {
-        nav_toast(0, TOAST_WARN, L("Impossible d" AP "\xC3\xA9" "crire les listes ici", "Can" AP "t save playlists here"));
+        nav_toast(0, TOAST_WARN, MOT_CANT_SAVE_PLAYLISTS_HERE);
         return;
     }
     memset(&B, 0, sizeof B);
@@ -1579,20 +1577,20 @@ static void compte(int quoi, char *o, int cap)
     unsigned n = 0;
 
     if (quoi != LIBV_FAVORIS && quoi != LIBV_LISTES && !ok) {
-        snprintf(o, (unsigned)cap, lib_busy(&bv, &pct) ? L("Je range ta musique\xE2\x80\xA6 %d %%", "Sorting your music\xE2\x80\xA6 %d%%") : L("Pas de musique", "No music"), pct);
+        snprintf(o, (unsigned)cap, lib_busy(&bv, &pct) ? MOT_SORTING_PERCENT : MOT_NO_MUSIC, pct);
         return;
     }
     switch (quoi) {
-    case LIBV_ALBUMS:   n = t->nalbums; snprintf(o, (unsigned)cap, "%u %s", n, pluriel(n, "album", "albums")); break;
-    case LIBV_ARTISTES: n = t->nartists; snprintf(o, (unsigned)cap, "%u %s", n, pluriel(n, L("artiste", "artist"), L("artistes", "artists"))); break;
-    case LIBV_TITRES:   n = t->ntracks; snprintf(o, (unsigned)cap, "%u %s", n, pluriel(n, L("titre", "song"), L("titres", "songs"))); break;
-    case LIBV_GENRES:   n = idx_rows(s_vol, LS_GENRES); snprintf(o, (unsigned)cap, "%u %s", n, pluriel(n, "genre", "genres")); break;
-    case LIBV_ANNEES:   n = idx_rows(s_vol, LS_YEARS); snprintf(o, (unsigned)cap, "%u %s", n, pluriel(n, L("ann\xC3\xA9" "e", "year"), L("ann\xC3\xA9" "es", "years"))); break;
+    case LIBV_ALBUMS:   nombre_dit(o, cap, t->nalbums, MOT_N_ALBUM, MOT_N_ALBUMS); break;
+    case LIBV_ARTISTES: nombre_dit(o, cap, t->nartists, MOT_N_ARTIST, MOT_N_ARTISTS); break;
+    case LIBV_TITRES:   nombre_dit(o, cap, t->ntracks, MOT_N_SONG, MOT_N_SONGS); break;
+    case LIBV_GENRES:   nombre_dit(o, cap, idx_rows(s_vol, LS_GENRES), MOT_N_GENRE, MOT_N_GENRES); break;
+    case LIBV_ANNEES:   nombre_dit(o, cap, idx_rows(s_vol, LS_YEARS), MOT_N_YEAR, MOT_N_YEARS); break;
     case LIBV_LISTES:
         if (!g_nlists)
             m3u_lists();
         n = g_nlists > 0 ? (unsigned)g_nlists - 1u : 0u;
-        snprintf(o, (unsigned)cap, n ? "%u %s" : L("Aucune pour l" AP "instant", "None yet"), n, pluriel(n, L("liste", "playlist"), L("listes", "playlists")));
+        n ? nombre_dit(o, cap, n, MOT_N_PLAYLIST, MOT_N_PLAYLISTS) : (void)snprintf(o, (unsigned)cap, "%s", MOT_NO_LISTS_YET);
         break;
     case LIBV_FAVORIS:
         if (s_nfav < 0) {
@@ -1600,7 +1598,7 @@ static void compte(int quoi, char *o, int cap)
             s_nfav = (int16_t)(g_nlists && g_lists[0].size ? m3u_open(0) : 0);
         }
         n = s_nfav > 0 ? (unsigned)s_nfav : 0u;
-        snprintf(o, (unsigned)cap, n ? "%u %s" : L("Aucun pour l" AP "instant", "None yet"), n, pluriel(n, L("titre", "song"), L("titres", "songs")));
+        n ? nombre_dit(o, cap, n, MOT_N_SONG, MOT_N_SONGS) : (void)snprintf(o, (unsigned)cap, "%s", MOT_NO_SONGS_YET);
         break;
     }
 }
@@ -1608,17 +1606,17 @@ static void compte(int quoi, char *o, int cap)
 static void ouvre(int quoi)
 {
     if (quoi != LIBV_FAVORIS && quoi != LIBV_LISTES && !(g_lib_view[s_vol].ok && g_lib_view[s_vol].tr.ntracks)) {
-        nav_toast(0, TOAST_WARN, lib_busy(0, 0) ? L("Je range encore ta musique", "Still sorting your music") : L("Pas de musique", "No music"));
+        nav_toast(0, TOAST_WARN, lib_busy(0, 0) ? MOT_STILL_SORTING_YOUR_MUSIC : MOT_NO_MUSIC);
         return;
     }
     switch (quoi) {
-    case LIBV_ARTISTES: push(&pg_lview, V_ARTISTS, s_vol, LS_ARTISTS, 0, idx_rows(s_vol, LS_ARTISTS), L("Artistes", "Artists")); break;
-    case LIBV_TITRES:   push(&pg_lview, V_SONGS, s_vol, LS_SONGS, 0, idx_rows(s_vol, LS_SONGS), L("Titres", "Songs")); break;
-    case LIBV_GENRES:   push(&pg_lview, V_GENRES, s_vol, LS_GENRES, 0, idx_rows(s_vol, LS_GENRES), "Genres"); break;
-    case LIBV_ANNEES:   push(&pg_lview, V_GENRES, s_vol, LS_YEARS, 0, idx_rows(s_vol, LS_YEARS), L("Ann\xC3\xA9" "es", "Years")); break;
+    case LIBV_ARTISTES: push(&pg_lview, V_ARTISTS, s_vol, LS_ARTISTS, 0, idx_rows(s_vol, LS_ARTISTS), MOT_ARTISTS); break;
+    case LIBV_TITRES:   push(&pg_lview, V_SONGS, s_vol, LS_SONGS, 0, idx_rows(s_vol, LS_SONGS), MOT_SONGS); break;
+    case LIBV_GENRES:   push(&pg_lview, V_GENRES, s_vol, LS_GENRES, 0, idx_rows(s_vol, LS_GENRES), MOT_GENRES); break;
+    case LIBV_ANNEES:   push(&pg_lview, V_GENRES, s_vol, LS_YEARS, 0, idx_rows(s_vol, LS_YEARS), MOT_YEARS); break;
     case LIBV_FAVORIS:  m3u_lists(); list_open(0); break;
     case LIBV_LISTES:   m3u_lists(); push(&pg_llists, V_LISTS, s_vol, 0, 0, 0, ""); break;
-    case LIBV_HASARD:   play_rows(s_vol, 0, 0, -1, L("Au hasard", "Shuffle")); break;
+    case LIBV_HASARD:   play_rows(s_vol, 0, 0, -1, MOT_SHUFFLE); break;
     }
 }
 
@@ -1640,8 +1638,8 @@ int lib_ui_home(int op, int i, void *a, void *b, void *c)
             row_t *r = a;
 
             r->id = (uint16_t)i;
-            put(r->text, sizeof r->text, x.s1, L("Album inconnu", "Unknown album"));
-            put(r->value, sizeof r->value, x.s2, L("Artiste inconnu", "Unknown artist"));
+            put(r->text, sizeof r->text, x.s1, MOT_UNKNOWN_ALBUM);
+            put(r->value, sizeof r->value, x.s2, MOT_UNKNOWN_ARTIST);
         }
         break;
     case LH_COUV:

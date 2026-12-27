@@ -42,8 +42,8 @@ void ap_pump(void);                      /* startup/ap_ui.c: the music, storage 
 
 enum { V_INFO, V_PASS, V_FAIL, V_SKIP };
 enum { T_KEYS, T_AUDIO, T_INT, T_SD, T_CLOCK, T_BATT, T_BT, T_USB, T_N };
-static const char *const k_name[T_N] = { L("Touches", "Keys"), L("Son", "Sound"), L("Memoire", "Memory"), L("Carte", "Card"), L("Horloge", "Clock"),
-                                         L("Batterie", "Battery"),
+static const char *const k_name[T_N] = { MOT_TEST_KEYS, MOT_TEST_SOUND, MOT_TEST_MEMORY, MOT_TEST_CARD, MOT_TEST_CLOCK,
+                                         MOT_TEST_BATTERY,
                                          "Bluetooth", "USB" };
 static struct { uint8_t v; char d[30]; } R[T_N];
 
@@ -92,7 +92,7 @@ static void set(int t, int v, const char *d)
 static void t_keys(void)
 {
     static const uint8_t want[6] = { KEY_UP, KEY_DOWN, KEY_SELECT, KEY_BACK, KEY_MENU, KEY_POWER };
-    static const char *const nm[6] = { "VOL+", "VOL-", L("LECTURE", "PLAY"), L("RETOUR", "BACK"), "MENU", L("MARCHE", "POWER") };
+    static const char *const nm[6] = { "VOL+", "VOL-", MOT_TEST_PLAY, MOT_TEST_BACK, "MENU", MOT_TEST_POWER };
     char b[30], miss[26] = "";
     int ok = 0;
 
@@ -103,8 +103,8 @@ static void t_keys(void)
         uint32_t t0 = time_ms();
         int k = KEY_NONE;
 
-        snprintf(b, sizeof b, L("Appuie sur %s", "Press %s"), nm[i]);
-        st_screen(L("Test 1/6 : les touches", "Test 1/6: keys"), b, L("(8 s, puis la suivante)", "(8 s, then the next one)"));
+        snprintf(b, sizeof b, MOT_TEST_PRESS, nm[i]);
+        st_screen(MOT_TEST_1_6_KEYS, b, MOT_TEST_8_S_THEN_THE_NEXT_ONE);
         while (k != want[i] && time_ms() - t0 < 8000u)
             k = st_key(8000u - (time_ms() - t0));
         if (k == want[i])
@@ -113,9 +113,9 @@ static void t_keys(void)
             snprintf(miss + strlen(miss), sizeof miss - strlen(miss), " %s", nm[i]);
     }
     if (ok == 6)
-        set(T_KEYS, V_PASS, L("les 6", "all 6"));
+        set(T_KEYS, V_PASS, MOT_TEST_ALL_6);
     else {
-        snprintf(b, sizeof b, L("sans%s", "without%s"), miss);
+        snprintf(b, sizeof b, MOT_TEST_WITHOUT, miss);
         set(T_KEYS, V_FAIL, b);
     }
 }
@@ -147,33 +147,33 @@ static void t_audio(void)
 {
     int r;
 
-    st_screen(L("Test 2/6 : le son", "Test 2/6: sound"), L("Branche ton casque, puis LECTURE", "Plug in headphones, then PLAY"), L("RETOUR : passer", "BACK: skip"));
+    st_screen(MOT_TEST_2_6_SOUND, MOT_TEST_PLUG_IN_HEADPHONES_THEN_PLAY, MOT_TEST_BACK_SKIP);
     r = st_key(30000u);
     if (r != KEY_SELECT) {
-        set(T_AUDIO, V_SKIP, L("passe", "skipped"));
+        set(T_AUDIO, V_SKIP, MOT_TEST_SKIPPED);
         return;
     }
     r = dac_init(44100);
     if (r != DAC_OK) {
         char b[30];
 
-        snprintf(b, sizeof b, L("erreur du DAC %d", "DAC error %d"), r);
+        snprintf(b, sizeof b, MOT_TEST_DAC_ERROR, r);
         set(T_AUDIO, V_FAIL, b);
         dac_output_off();
         usb_dac_rail_cut();
         return;
     }
-    st_screen(L("Test 2/6 : le son", "Test 2/6: sound"), L("Un son a GAUCHE...", "A sound on the LEFT..."), NULL);
+    st_screen(MOT_TEST_2_6_SOUND, MOT_TEST_A_SOUND_ON_THE_LEFT, NULL);
     tone(0, 4000u);                      /* (4 s a side, 2 s of silence between: each side heard apart) */
-    st_screen(L("Test 2/6 : le son", "Test 2/6: sound"), L("(une pause)", "(a pause)"), NULL);
+    st_screen(MOT_TEST_2_6_SOUND, MOT_TEST_A_PAUSE, NULL);
     tone(2, 2000u);
-    st_screen(L("Test 2/6 : le son", "Test 2/6: sound"), L("...puis a DROITE", "...then on the RIGHT"), NULL);
+    st_screen(MOT_TEST_2_6_SOUND, MOT_TEST_THEN_ON_THE_RIGHT, NULL);
     tone(1, 4000u);
     dac_output_off();
     usb_dac_rail_cut();                  /* (the next play brings the DAC up as it wants it) */
-    st_screen(L("Test 2/6 : le son", "Test 2/6: sound"), L("Entendu a gauche, puis a droite ?", "Heard it left, then right?"), L("LECTURE oui   RETOUR non", "PLAY yes   BACK no"));
+    st_screen(MOT_TEST_2_6_SOUND, MOT_TEST_HEARD_IT_LEFT_THEN_RIGHT, MOT_TEST_PLAY_YES_BACK_NO);
     r = st_key(30000u);
-    set(T_AUDIO, r == KEY_SELECT ? V_PASS : V_FAIL, r == KEY_SELECT ? L("gauche et droite", "left and right") : L("pas bien entendu", "not heard well"));
+    set(T_AUDIO, r == KEY_SELECT ? V_PASS : V_FAIL, r == KEY_SELECT ? MOT_TEST_LEFT_AND_RIGHT : MOT_TEST_NOT_HEARD_WELL);
 }
 
 /* 512 KB to dir/SELFTEST.BIN, read back and compared, removed. 0, or the step that failed. */
@@ -226,10 +226,10 @@ static void t_disk(int t, const char *dir)
     const char *bad;
     char b[30];
 
-    st_screen(t == T_INT ? L("Test 3/6 : la memoire", "Test 3/6: memory") : L("Test 4/6 : la carte", "Test 4/6: card"), L("Ecriture et lecture de 512 Ko...", "Writing and reading 512 KB..."), NULL);
+    st_screen(t == T_INT ? MOT_TEST_3_6_MEMORY : MOT_TEST_4_6_CARD, MOT_TEST_WRITING_AND_READING_512_KB, NULL);
     bad = disk(dir, &tw, &tr);
     if (bad) {
-        snprintf(b, sizeof b, L("echec : %s", "failed: %s"), bad);
+        snprintf(b, sizeof b, MOT_TEST_FAILED, bad);
         set(t, V_FAIL, b);
         return;
     }
@@ -238,7 +238,7 @@ static void t_disk(int t, const char *dir)
 
         w = w > 999u ? 999u : w;
         r = r > 999u ? 999u : r;
-        snprintf(b, sizeof b, L("%s%s%u.%u et %u.%u Mo/s", "%s%s%u.%u and %u.%u MB/s"), t == T_INT ? (emmc_width() == 8 ? "8" : emmc_width() == 4 ? "4" : "1") : "",
+        snprintf(b, sizeof b, MOT_TEST_AND_MB_S, t == T_INT ? (emmc_width() == 8 ? "8" : emmc_width() == 4 ? "4" : "1") : "",
                  t == T_INT ? "-bit, " : "", w / 10u, w % 10u, r / 10u, r % 10u);
     }
     set(t, t == T_INT && emmc_width() < 4 ? V_FAIL : V_PASS, b);   /* (1 bit: the fallback, slow) */
@@ -249,9 +249,9 @@ static void t_clock(void)
     uint32_t a, b2, t0 = time_ms();
     char b[30];
 
-    st_screen(L("Test 5/6 : l'horloge", "Test 5/6: clock"), L("Est-ce qu'elle avance ?", "Is it ticking?"), NULL);
+    st_screen(MOT_TEST_5_6_CLOCK, MOT_TEST_IS_IT_TICKING, NULL);
     if (wallclock_now(&a)) {
-        set(T_CLOCK, V_FAIL, L("pas a l'heure (Reglages)", "not set (Settings)"));
+        set(T_CLOCK, V_FAIL, MOT_TEST_NOT_SET_SETTINGS);
         return;
     }
     while (time_ms() - t0 < 2100u)
@@ -267,7 +267,7 @@ static void t_battery(void)
     char b[30];
 
     snprintf(b, sizeof b, "%u.%02u V, %u %%%s", p->mv / 1000u, p->mv % 1000u / 10u, p->pct10 / 10u,
-             p->vbus ? (p->full ? L(", pleine", ", full") : L(", en charge", ", charging")) : "");
+             p->vbus ? (p->full ? MOT_TEST_FULL : MOT_TEST_CHARGING) : "");
     set(T_BATT, p->mv >= 3300u && p->mv <= 4400u && (!usb_cable() || p->vbus) ? V_PASS : V_FAIL, b);
 }
 
@@ -277,16 +277,16 @@ static void t_bt(void)
     uint32_t t0 = time_ms();
     char b[30];
 
-    st_screen(L("Test 6/6 : Bluetooth", "Test 6/6: Bluetooth"), L("Reveil du module (7 s au plus)...", "Waking the module (7 s at most)..."), NULL);
+    st_screen(MOT_TEST_6_6_BLUETOOTH, MOT_TEST_WAKING_THE_MODULE_7_S_AT, NULL);
     if (was_off)
         bt_power(1);
     while (bt_state() == BT_STARTING && time_ms() - t0 < 7000u)
         ap_pump(), cpu_wait_tick();
     if (bt_version() >= 0) {
-        snprintf(b, sizeof b, L("le module repond (CV1%d)", "the module answers (CV1%d)"), bt_version());
+        snprintf(b, sizeof b, MOT_TEST_THE_MODULE_ANSWERS_CV1, bt_version());
         set(T_BT, V_PASS, b);
     } else {
-        set(T_BT, V_FAIL, L("pas de reponse", "no answer"));
+        set(T_BT, V_FAIL, MOT_TEST_NO_ANSWER);
     }
     if (was_off)
         bt_power(0);
@@ -300,10 +300,10 @@ static void summary(void)
     display_fill_rect(0, 0, DISPLAY_W - 1, DISPLAY_H - 1, 0x0000);
     for (int t = 0; t < T_N; t++) {
         fails += R[t].v == V_FAIL;
-        snprintf(b, sizeof b, "%-5s %-9s %s", R[t].v == V_PASS ? "ok" : R[t].v == V_FAIL ? L("ECHEC", "FAIL") : "-", k_name[t], R[t].d);
+        snprintf(b, sizeof b, "%-5s %-9s %s", R[t].v == V_PASS ? "ok" : R[t].v == V_FAIL ? MOT_TEST_FAIL : "-", k_name[t], R[t].d);
         st_line(t + 1, b, R[t].v == V_FAIL ? 0xF800 : R[t].v == V_PASS ? 0x07E0 : 0xC618);
     }
-    snprintf(b, sizeof b, fails ? L("%d a revoir (une touche : sortir)", "%d to look at (any key: leave)") : L("Tout va bien (une touche : sortir)", "All good (any key: leave)"), fails);
+    snprintf(b, sizeof b, fails ? MOT_TEST_TO_LOOK_AT_ANY_KEY_LEAVE : MOT_TEST_ALL_GOOD_ANY_KEY_LEAVE, fails);
     st_line(0, b, 0xFFFF);
     display_flush_rows(0, DISPLAY_H - 1);
     log_printf("selftest: done, %d failed", fails);
@@ -323,11 +323,11 @@ void selftest_run(void)
     if (sdcard_mounted())
         t_disk(T_SD, "/SD/GILB");
     else
-        set(T_SD, V_SKIP, L("pas de carte", "no card"));
+        set(T_SD, V_SKIP, MOT_TEST_NO_CARD);
     t_clock();
     t_battery();
     t_bt();
-    set(T_USB, V_INFO, usb_cable() ? L("cable branche", "cable in") : L("pas de cable", "no cable"));
+    set(T_USB, V_INFO, usb_cable() ? MOT_TEST_CABLE_IN : MOT_TEST_NO_CABLE);
     summary();
     input_mock_clear();
 }

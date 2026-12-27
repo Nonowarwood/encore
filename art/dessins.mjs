@@ -49,5 +49,6 @@ export const DESSINS = {
   paroles: { corps: '<path d="M8 18a8 8 0 0 1 8-8H48a8 8 0 0 1 8 8V36a8 8 0 0 1-8 8H32L18.500 55.500V44H16a8 8 0 0 1-8-8Z"/>', encre: trait("M19 22H45", 5) + trait("M19 32H36", 5) },
   puce: { corps: bloc(14, 14, 36, 36, 7) + [21, 32, 43].map((v) => trait(`M${v} 8V56`, 5) + trait(`M8 ${v}H56`, 5)).join(""), encre: bloc(24, 24, 16, 16, 3) },
   volume: { corps: '<path d="M9 26.500a4 4 0 0 1 4-4h8.500L33 11.800a2.800 2.800 0 0 1 4.700 2V50.200a2.800 2.800 0 0 1-4.700 2L21.500 41.500H13a4 4 0 0 1-4-4Z"/>' + trait("M46 23.500a12 12 0 0 1 0 17", 6) },
+  langue: { corps: point(32, 32, 24), encre: trait("M9 32H55", 4) + trait("M32 9C19 20 19 44 32 55C45 44 45 20 32 9", 4), mini: trait("M9 32H55", 4.6) + trait("M32 9C18 20 18 44 32 55C46 44 46 20 32 9", 4.6) },
 };
 export const NOMS = Object.keys(DESSINS);

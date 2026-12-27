@@ -10,6 +10,11 @@ import { chromium } from "playwright";
 const ouvrir = () => chromium.launch();
 
 const TAILLES = [50, 36, 20], CONTOUR = { 50: 5.4, 36: 5.4, 20: 5.6 };   // (11 sur 64, moitié dehors)
+// En grand (50, et 36 sur les cotes d'une rangee) : seulement celles d'un menu, d'une question ou d'un ecran vide. Les autres n'ont
+// que leur mini ; si l'une etait demandee en grand, dessin.c glyphe() agrandirait la mini. (8 Ko rendus aux lettres du monde.)
+const MENUS = "encours albums artistes titres favoris explorer journal hasard reglages listes genres annees dossiers son affichage bluetooth usb batterie touches horloge systeme langue".split(" ");
+const EN = { 50: new Set([...MENUS, "casque", "file"]), 36: new Set([...MENUS, "alerte", "retirer", "marche"]) };
+for (const n of [...EN[50], ...EN[36]]) if (!DESSINS[n]) throw new Error(n);
 const svg = (d, t) => {
   const pied = t > 40 ? 3 : t > 30 ? 2 : 1, h = t - pied, k = (t * (t > 30 ? 0.62 : 0.67)) / 50, x = t / 2 - 32 * k, y = h / 2 - 32 * k - (t > 40 ? 1.2 : t > 30 ? 0.8 : 0.4);
   const pose = (q) => `<svg xmlns="http://www.w3.org/2000/svg" width="${t * 8}" height="${t * 8}" viewBox="0 0 ${t} ${t}"><g transform="translate(${x} ${y}) scale(${k})" style="color:#fff" fill="#fff">${q}</g></svg>`;
@@ -38,6 +43,7 @@ await b.close();
 
 const octets = [], fiches = [];
 for (const [nom, t, f, c, o] of vues) {
+  if (o && EN[t] && !EN[t].has(nom)) { fiches.push([nom, 0, 0, 0, 0, octets.length]); continue; }
   const v = f.map((q, i) => { if (!o) return Math.round(q * 7); const blanc = q * (1 - c[i]); return blanc > 0.07 && o[i] > 0.9 ? 8 + Math.round(blanc * 7) : Math.round(o[i] * 7); });
   let x0 = t, y0 = t, x1 = 0, y1 = 0;
   v.forEach((q, i) => { if (q) { const x = i % t, y = (i / t) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });

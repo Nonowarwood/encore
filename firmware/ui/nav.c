@@ -297,7 +297,7 @@ static void agir(int a)
         break;
     case A_NP:
         if (!go_np() && p != &pg_home)
-            nav_toast(0, TOAST_TEXT, L("Choisis d\xE2\x80\x99" "abord un titre", "Pick a song first"));
+            nav_toast(0, TOAST_TEXT, MOT_PICK_A_SONG_FIRST);
         break;
     case A_MENU:
         nav_push(&pg_menu, 0);
@@ -359,9 +359,9 @@ void nav_key(const input_event_t *ev)
     if (g_locked) {
         if (ev->key == KEY_MENU && ev->gesture == IG_HOLD && on) {
             g_locked = 0;
-            nav_toast(0, TOAST_TEXT, L("Touches d\xC3\xA9verrouill\xC3\xA9" "es", "Keys unlocked"));
+            nav_toast(0, TOAST_TEXT, MOT_KEYS_UNLOCKED);
         } else if (ev->gesture == IG_TAP && on) {
-            nav_toast(0, TOAST_WARN, L("Verrouill\xC3\xA9 : tiens la touche menu", "Locked: hold the menu key"));
+            nav_toast(0, TOAST_WARN, MOT_LOCKED_HOLD_THE_MENU_KEY);
         } else if (ev->gesture == IG_TAP && !bascule && ev->key != KEY_SELECT) {
             ap_screen(1);
         }

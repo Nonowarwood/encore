@@ -214,7 +214,7 @@ static void eq_file(int op)
     if (op != EQ_HP_PICK)
         return;
     if (H.shelf)
-        nav_toast(0, TOAST_WARN, L("%s : %d filtres en plateau ignorés", "%s: %d shelf filters left out"), g_cfg.eq_file, H.shelf);
+        nav_toast(0, TOAST_WARN, MOT_SHELF_FILTERS_LEFT_OUT, g_cfg.eq_file, H.shelf);
     else
-        nav_toast(0, TOAST_TEXT, L("%s : %u filtres", "%s: %u filters"), g_cfg.eq_file, (unsigned)H.f->n);
+        nav_toast(0, TOAST_TEXT, MOT_FILTERS, g_cfg.eq_file, (unsigned)H.f->n);
 }

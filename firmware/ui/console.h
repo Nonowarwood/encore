@@ -11,7 +11,7 @@ typedef struct {
     int16_t i;                    /* son rang, -1 : vide */
     uint16_t num, flags, id;
     uint8_t icon;
-    char t[96], v[40];
+    char t[96], v[56];                    /* (nav.h row_t value ; une lettre coreenne prend trois octets) */
     couv_t c;                     /* l'etagere : sa pochette */
 } rc_t;
 

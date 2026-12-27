@@ -8,7 +8,7 @@ a black screen, and nobody but you is responsible for yours.
 ## Before you start
 
 1. **Check your model.** Plug the player into a computer and look at the size of its own drive: about 512 MB, or about
-   8 GB. ENcore 1.0 is for the 512 MB model: nobody has tried it on an 8 GB one yet.
+   8 GB. ENcore 1.1 is for the 512 MB model: nobody has tried it on an 8 GB one yet.
 2. **Check your version**, in the player's settings. ENcore has only been installed over official versions older than
    5.0.0. One user reports that 5.0.0 refuses other firmwares; another got through by formatting the player's memory
    first. Nobody has told us about 5.1.0.
@@ -42,6 +42,12 @@ You can skip this and do it later: everything works without it, but the covers s
 4. Put the card back. **Hold the power key for a second** to turn ENcore on. The first time, it goes through your music,
    which takes a minute or so.
 
+## 4. Your language
+
+ENcore starts in English. For French, Spanish, Korean or Japanese, press **Menu**, open **Settings** and go to **Language**,
+the globe. It's the last tile, so it's also one step back from the first. It changes right away, and you can change it
+again whenever you like.
+
 ## The keys
 
 The two volume keys are the **rocker**. The full list is on the player: Settings, Keys, What each key does.
@@ -74,7 +80,8 @@ Eject both drives before you unplug.
 ## Updating
 
 Copy the new file the same way and eject. ENcore offers to install it and shows the start of its fingerprint: compare
-it with the first line of `SHA256.txt`.
+it with the first line of `SHA256.txt`. Your settings, your journal and your wallpapers stay. If you had ENcore 1.0 in
+French, the menus come back in English: choose French in Settings, Language.
 
 ## Going back to the official firmware
 

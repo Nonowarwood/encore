@@ -19,8 +19,8 @@ int text_fonts_load(void)
     int r = n > 0 ? d_donnees(__fonts_ram_start, (uint32_t)n) : n;
 
 #if ENCORE_MONDE
-    if (n > 0)                                            /* (la fenetre : les lettres, celles du monde, le fond d'ecran) */
-        d_monde(module_ou("monde"), __fonts_ram_start + ((uint32_t)n + 3u & ~3u), (uint32_t)(FOND_T - __fonts_ram_start) - ((uint32_t)n + 3u & ~3u));
+    if (n > 0)                                            /* (la fenetre : les lettres, celles du monde, les textes, le fond d'ecran) */
+        d_monde(module_ou("monde"), __fonts_ram_start + ((uint32_t)n + 3u & ~3u), (uint32_t)((const uint8_t *)MOTS - __fonts_ram_start) - ((uint32_t)n + 3u & ~3u));
 #endif
     log_printf("lettres: %d octets (%d)", n, r);
     return r;

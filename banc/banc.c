@@ -311,7 +311,7 @@ static uc_hook garde_lettres;
 static int module(const char *n, uint32_t dst, uint32_t max)
 {
     char f[700]; FILE *h; long k; int w = fenetre(dst);
-    if (!strcmp(n, "fonts")) snprintf(f, sizeof f, "%s/../../firmware/ui/donnees.bin", dossier); else snprintf(f, sizeof f, "%s/%s.bin", dossier, n);
+    if (!strcmp(n, "fonts")) snprintf(f, sizeof f, "%s/../../firmware/ui/donnees.bin", dossier); else if (!strncmp(n, "m_", 2)) snprintf(f, sizeof f, "%s/../langues/%s.bin", dossier, n); else snprintf(f, sizeof f, "%s/%s.bin", dossier, n);
     if (!(h = fopen(f, "rb"))) return -2;
     fseek(h, 0, SEEK_END); k = ftell(h); rewind(h);
     if ((uint32_t)k > max || dst < RAM || dst + (uint32_t)k > RAM + RAM_N) { fclose(h); return -3; }

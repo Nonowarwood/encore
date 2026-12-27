@@ -8,7 +8,7 @@ Lis tout avant de commencer. Il faut environ un quart d'heure. Une installation 
 ## Avant de commencer
 
 1. **Vérifie ton modèle.** Branche l'appareil à un ordinateur et regarde la taille de sa propre mémoire : environ 512 Mo,
-   ou environ 8 Go. ENcore 1.0 est pour le modèle 512 Mo : personne ne l'a encore essayé sur un 8 Go.
+   ou environ 8 Go. ENcore 1.1 est pour le modèle 512 Mo : personne ne l'a encore essayé sur un 8 Go.
 2. **Vérifie ta version**, dans les réglages. ENcore n'a été installé que par-dessus des versions officielles plus
    anciennes que la 5.0.0. Un utilisateur signale que la 5.0.0 refuse les autres firmwares ; un autre y est arrivé en
    formatant d'abord la mémoire de l'appareil. Personne ne nous a parlé de la 5.1.0.
@@ -44,6 +44,12 @@ Tu peux le faire plus tard : tout marche sans, mais les pochettes restent grises
 4. Remets la carte. **Tiens la touche d'allumage une seconde** pour lancer ENcore. La première fois, il parcourt ta
    musique : compte une minute environ.
 
+## 4. Le français
+
+ENcore démarre en anglais. Appuie sur **Menu**, ouvre **Settings** et va sur **Language**, le globe : c'est la dernière
+tuile, donc aussi un cran avant la première. Choisis **Français**. Ça change tout de suite. Il y a aussi l'espagnol, le
+coréen et le japonais.
+
 ## Les touches
 
 Les deux touches de volume forment la **bascule**. La liste complète est sur l'appareil : Réglages, Touches, À quoi sert
@@ -77,7 +83,8 @@ mémoire de l'appareil, en général appelée ECHO MINI.
 ## Mettre à jour
 
 Copie le nouveau fichier de la même façon et éjecte. ENcore propose de l'installer et montre le début de son empreinte :
-compare-la avec la première ligne de `SHA256.txt`.
+compare-la avec la première ligne de `SHA256.txt`. Tes réglages, ton journal et tes fonds d'écran restent. Si tu avais
+ENcore 1.0 en français, les menus reviennent en anglais : choisis Français dans Settings, Language.
 
 ## Revenir au firmware officiel
 

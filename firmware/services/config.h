@@ -60,6 +60,7 @@ typedef struct {
     uint8_t rg;                  /* replaygain=off|track|album (core B reads it: audio_shared.h rg_src) */
     uint8_t clock;               /* clock=12|24|off: the time in the header (services/wallclock.h) */
     /* Console (l'interface de ce firmware) */
+    uint8_t langue;              /* langue=en|fr|... : LG_* (ui/langue.h) */
     uint8_t tuiles;              /* icones=gameboy|pastel|logo|site : les couleurs des tuiles (ui/dessin.c) */
     uint8_t rythme;              /* rythme=on|off : le fond suit le son */
     uint8_t retour;              /* retour=on|off : l'ecran de lecture revient apres 20 s sans toucher */

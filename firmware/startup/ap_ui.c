@@ -147,7 +147,7 @@ static void repair_progress(const char *what, uint32_t done, uint32_t total)
 
     if (!shown) {
         shown = 1;
-        screen(L("Reparation du systeme", "Repairing the system"));
+        screen("Repairing the system");
     }
     update_progress(what, done, total);
 }
@@ -203,22 +203,22 @@ static int update_prompt(void)           /* 0: no image there */
     char buf[40];
     int r;
 
-    screen(L("Recherche d'une mise a jour", "Looking for an update"));
+    screen(SECOURS(MOT_LOOKING_FOR_AN_UPDATE, "Looking for an update"));
     r = fw_update_find(s_user, &img, update_progress);
     if (r == FWU_NONE || (r && !img.name[0]))
         return 0;
     log_printf("update: %s, %u bytes in %u pieces: %s %d", img.name, (unsigned)img.size, (unsigned)img.n_ext,
                r ? "NOT usable, error" : "valid", r);
     if (r) {
-        screen(L("Mise a jour INUTILISABLE", "Update NOT usable"));
-        snprintf(buf, sizeof buf, L("%s : erreur %d", "%s: error %d"), img.name, r);
+        screen(SECOURS(MOT_UPDATE_NOT_USABLE, "Update NOT usable"));
+        snprintf(buf, sizeof buf, SECOURS(MOT_UPDATE_ERROR, "%s: error %d"), img.name, r);
         line(2, buf);
-        line(4, L("appuie sur une touche", "press any key"));
+        line(4, SECOURS(MOT_PRESS_ANY_KEY, "press any key"));
         display_flush_rows(0, DISPLAY_H - 1);
         ask(1);
         return 1;
     }
-    screen(L("Mise a jour trouvee", "Update found"));
+    screen(SECOURS(MOT_UPDATE_FOUND, "Update found"));
     snprintf(buf, sizeof buf, "%s  %u KiB", img.name, (unsigned)(img.size >> 10));
     line(2, buf);
     for (int half = 0; half < 2; half++) {
@@ -227,19 +227,19 @@ static int update_prompt(void)           /* 0: no image there */
             p += snprintf(p, 3, "%02x", img.sha256[half * 16 + i]);
         line(3 + half, buf);
     }
-    line(6, L("Installer ? LECTURE oui, RETOUR non", "Install it? PLAY yes, BACK no"));
+    line(6, SECOURS(MOT_INSTALL_IT_PLAY_YES_BACK_NO, "Install it? PLAY yes, BACK no"));
     display_flush_rows(0, DISPLAY_H - 1);
     if (!ask(0))
         return 1;
 
-    screen(L("Installation : N'ETEINS PAS", "Installing: DON'T TURN OFF"));
+    screen(SECOURS(MOT_INSTALLING_DONT_TURN_OFF, "Installing: DON'T TURN OFF"));
     r = fw_update_install(&img, update_progress);
     log_printf("update: install %d", r);
     if (r) {
-        snprintf(buf, sizeof buf, L("ECHEC : erreur %d", "FAILED: error %d"), r);
+        snprintf(buf, sizeof buf, SECOURS(MOT_FAILED_ERROR, "FAILED: error %d"), r);
         line(4, buf);
-        line(5, L("laisse allume, rebranche le cable", "leave it on, plug the cable back in"));
-        line(6, L("pour reessayer (ou mode secours)", "to try again (or rescue mode)"));
+        line(5, SECOURS(MOT_LEAVE_IT_ON_PLUG_THE_CABLE, "leave it on, plug the cable back in"));
+        line(6, SECOURS(MOT_TO_TRY_AGAIN_OR_RESCUE_MODE, "to try again (or rescue mode)"));
         display_flush_rows(0, DISPLAY_H - 1);
         ask(1);
         return 1;
@@ -247,9 +247,9 @@ static int update_prompt(void)           /* 0: no image there */
     r = fw_update_retire(&img);
     log_printf("update: retire %d", r);
     log_flush("update");
-    snprintf(buf, sizeof buf, L("Mise a jour finie (%d)", "Update done (%d)"), r);
+    snprintf(buf, sizeof buf, SECOURS(MOT_UPDATE_DONE, "Update done (%d)"), r);
     line(4, buf);
-    line(5, L("MARCHE pour eteindre, puis rallume", "POWER to turn off, then on again"));
+    line(5, SECOURS(MOT_POWER_TO_TURN_OFF_THEN_ON, "POWER to turn off, then on again"));
     display_flush_rows(0, DISPLAY_H - 1);
     ask(1);                              /* no working warm reboot yet */
     power_off(NULL);
@@ -285,8 +285,8 @@ static void power_off(const char *why)
         }
         delay_ms(1500);
     }
-    if (!console_adieu(L("\xC3\x80 bient\xC3\xB4t", "See you soon"))) {
-        screen(L("A bientot", "See you soon"));
+    if (!console_adieu(MOT_SEE_YOU_SOON)) {
+        screen("See you soon");
         display_flush_rows(0, DISPLAY_H - 1);
     }
     while (keys_power())
@@ -513,8 +513,8 @@ static void usb_session(void)
         nav_tick();
         ui_render();
     } else {                             /* (recovery: as it always was) */
-        screen(L("Disque USB", "USB drive"));
-        line(1, L("ejecte-le, ou appuie sur MARCHE", "eject it, or press POWER"));
+        screen("USB drive");
+        line(1, "eject it, or press POWER");
         display_flush_rows(0, DISPLAY_H - 1);
     }
     sdcard_usb_begin();
@@ -543,6 +543,7 @@ static void usb_session(void)
         if (g_cfg.eq == 8)               /* (Headphone: its file again, for core B) */
             ap_eq(-3, 0);
         audio_eq();                      /* (the EQ as the PC set it: now, not at the next track) */
+        langue_charge(g_cfg.langue);
         queue_set_mode(g_cfg.play);
         audio_set_volume_db(g_cfg.volume == CFG_VOLUME_MUTE ? -90 : g_cfg.volume);
         power_brightness_changed();
@@ -830,8 +831,8 @@ OVL_TEXT(dev) void usb_console_run(void)   /* in the Developer tests overlay (st
 static void usb_storage_run(void)
 {
     if (!s_user) {
-        screen(L("Disque USB", "USB drive"));
-        line(1, L("memoire interne illisible", "can't read the internal memory"));
+        screen("USB drive");
+        line(1, "can't read the internal memory");
         display_flush_rows(0, DISPLAY_H - 1);
         return;
     }
@@ -989,7 +990,7 @@ OVL_TEXT(usbdac) void usb_dac_session(void)   /* in the USB DAC overlay (startup
         log_printf("ui: USB DAC: no cable");
         player_stop();                   /* (the search for one needs the player stopped: usb_wake()) */
         s_wake_due = time_stamp(time_ms());
-        nav_toast(0, TOAST_TEXT, L("Je cherche le câble…", "Looking for the cable…"));
+        nav_toast(0, TOAST_TEXT, MOT_LOOKING_FOR_THE_CABLE);
         return;
     }
     bootcrumb(BC_DAC);                   /* the session's steps, on the eMMC as they start */
@@ -1037,7 +1038,7 @@ OVL_TEXT(usbdac) void usb_dac_session(void)   /* in the USB DAC overlay (startup
     power_activity();
     ui_invalidate_all();
     if (g_uac_leave == 2)
-        nav_toast(0, TOAST_TEXT, L("Aucun appareil : je charge", "No device there: just charging"));
+        nav_toast(0, TOAST_TEXT, MOT_NO_DEVICE_THERE_JUST_CHARGING);
 }
 
 /* RECHO's "On USB connect" (cfg usb): ask, disk, DAC, charge only. The USB DAC
@@ -1198,13 +1199,13 @@ static void rockusb_flow(const char *why)
     ap_bg_sync();
     power_screen(1);
     for (;;) {
-        screen(L("Mode secours USB", "USB rescue mode"));
+        screen("USB rescue mode");
         line(1, why);
-        line(3, L("Sur un ordinateur : rkdeveloptool", "On a computer: rkdeveloptool"));
-        line(4, L("  ld, puis wl 0 ", "  ld, then wl 0 ") OFFICIELLE ", rd");
-        line(6, usb_cable() ? L("redemarrage en mode USB...", "restarting in USB mode...") : L("branche-le a un ordinateur", "plug it into a computer"));
-        line(7, usb_cable() ? L("bloque ? debranche, RST, puis", "stuck? unplug, RST, then") : L("MARCHE : eteindre plutot", "POWER: turn off instead"));
-        line(8, usb_cable() ? L("tiens toutes les touches + cable", "hold every key + the cable") : "");
+        line(3, "On a computer: rkdeveloptool");
+        line(4, "  ld, then wl 0 " OFFICIELLE ", rd");
+        line(6, usb_cable() ? "restarting in USB mode..." : "plug it into a computer");
+        line(7, usb_cable() ? "stuck? unplug, RST, then" : "POWER: turn off instead");
+        line(8, usb_cable() ? "hold every key + the cable" : "");
         display_flush_rows(0, DISPLAY_H - 1);
         if (usb_cable())
             break;
@@ -1270,10 +1271,10 @@ static void boot_key_sample(void)
             return;
         if (left != shown) {
             shown = left;
-            screen(L("VOL- tenue : mode secours USB", "VOL- held: USB rescue mode"));
-            line(2, L("garde VOL- pour continuer", "keep holding VOL- to go on"));
+            screen("VOL- held: USB rescue mode");
+            line(2, "keep holding VOL- to go on");
             line(3, left == 2u ? "  2" : "  1");
-            line(5, L("lache-la pour demarrer", "let go to start"));
+            line(5, "let go to start");
             display_flush_rows(0, DISPLAY_H - 1);
         }
         cpu_wait_tick();
@@ -1314,9 +1315,9 @@ static void recovery_menu(void)
     input_event_t ev;
 
     if (bootguard_crashed(&rec))
-        snprintf(why, sizeof why, L("apres une panne (x%u) en %08x", "after a crash (x%u) at %08x"), (unsigned)rec.count, (unsigned)rec.pc);
+        snprintf(why, sizeof why, "after a crash (x%u) at %08x", (unsigned)rec.count, (unsigned)rec.pc);
     else if (s_boot_key == KEY_UP)
-        snprintf(why, sizeof why, L("VOL+ tenue au demarrage", "VOL+ held at startup"));
+        snprintf(why, sizeof why, "VOL+ held at startup");
     else
         return;
     log_printf("recovery: %s (lr %08x); storage %s", why, bootguard_crashed(&rec) ? (unsigned)rec.lr : 0u, s_emmc);
@@ -1325,14 +1326,14 @@ static void recovery_menu(void)
         int k = KEY_NONE;
 
         power_screen(1);
-        screen(L("Secours", "Recovery"));
+        screen("Recovery");
         line(1, why);
-        line(2, s_user ? L("memoire : ok", "memory: ok") : s_emmc[0] ? s_emmc : L("memoire : absente", "memory: missing"));
-        line(4, L("LECTURE installer ", "PLAY   install ") MISE_A_JOUR);
-        line(5, L("MENU    disque USB, pour la copier", "MENU   USB drive, to copy it over"));
-        line(6, L("RETOUR  demarrer normalement", "BACK   start normally"));
-        line(7, L("VOL-    mode secours, ordinateur", "VOL-   rescue mode, computer"));
-        line(8, L("MARCHE  eteindre", "POWER  turn off"));
+        line(2, s_user ? "memory: ok" : s_emmc[0] ? s_emmc : "memory: missing");
+        line(4, "PLAY   install " MISE_A_JOUR);
+        line(5, "MENU   USB drive, to copy it over");
+        line(6, "BACK   start normally");
+        line(7, "VOL-   rescue mode, computer");
+        line(8, "POWER  turn off");
         display_flush_rows(0, DISPLAY_H - 1);
         while (keys_power())
             cpu_wait_tick();
@@ -1348,8 +1349,8 @@ static void recovery_menu(void)
         if (k == KEY_SELECT && s_user) {
             update_prompt();
         } else if (k == KEY_MENU && s_user) {
-            screen(L("Secours : disque USB", "Recovery: USB drive"));
-            line(2, L("branche le cable (RETOUR annule)", "plug in the cable (BACK cancels)"));
+            screen("Recovery: USB drive");
+            line(2, "plug in the cable (BACK cancels)");
             display_flush_rows(0, DISPLAY_H - 1);
             while (!usb_cable() && input_map_adc(keys_adc()) != KEY_BACK)
                 cpu_wait_tick();
@@ -1360,7 +1361,7 @@ static void recovery_menu(void)
             log_printf("recovery: start normally");
             return;
         } else if (k == KEY_DOWN) {
-            rockusb_flow(L("depuis le menu Secours", "from the Recovery menu"));
+            rockusb_flow("from the Recovery menu");
         } else if (k == KEY_POWER) {
             power_off(NULL);
         }
@@ -1384,7 +1385,7 @@ void ap_power_off(void) { power_off(NULL); }
 void ap_update(void)
 {
     if (s_user && !update_prompt())
-        nav_toast(0, TOAST_TEXT, L("Pas de mise à jour dans la mémoire", "No update in the memory"));
+        nav_toast(0, TOAST_TEXT, MOT_NO_UPDATE_IN_THE_MEMORY);
 }
 
 /* Screen off while playing: the settings and QUEUE.BIN wait for the pause (or power off, USB). Saving
@@ -1478,7 +1479,7 @@ void ap_ui_loop(void)
     keys_isr_start();     /* the keys sampled every 10 ms from now on (ap_tick.c), whatever runs */
     boot_key_sample();    /* first: the keys work whatever comes after */
     if (s_boot_key == KEY_DOWN)   /* before our storage driver runs at all (it might be what fails) */
-        rockusb_flow(L("VOL- tenue au demarrage", "VOL- held at startup"));
+        rockusb_flow("VOL- held at startup");
     bootcrumb(BC_EMMC);
     emmc_probe();
     bootcrumb_kv(BCK_EMMC_RC, (uint32_t)s_storage_failed);
@@ -1505,7 +1506,7 @@ void ap_ui_loop(void)
             log_printf("fw: slot repair %d (%s)", r, r == 1 ? "slot 1 rebuilt from slot 2" :
                        r == 2 ? "slot 2 rebuilt from slot 1" : "failed");
         if (r < 0)
-            line(3, L("reparation impossible", "can't repair it"));
+            line(3, "can't repair it");
     }
     bootcrumb(BC_RECOVERY);
     recovery_menu();      /* a fault last time, or VOL+ held: before anything else */
@@ -1517,6 +1518,7 @@ void ap_ui_loop(void)
     player_init();       /* register wav/mp3/flac codecs (registry) */
     bootcrumb(BC_CONFIG);
     ap_config_load();
+    langue_charge(g_cfg.langue);
     ap_reg(RG_FOND, 0, 0, 0);            /* le fond d'ecran (ui/reglages.c) */
     queue_set_mode(g_cfg.play);
     audio_set_volume_db(g_cfg.volume == CFG_VOLUME_MUTE ? -90 : g_cfg.volume);
@@ -1602,7 +1604,7 @@ void ap_ui_loop(void)
                     log_printf("jack: %d", j);   /* (0 out, 1 or 2 in) */
                     if (!j && s_jack > 0 && player_get_state() == PLAYER_PLAYING && !bt_routed() &&
                         !usb_out_active() && player_pause() == PLAYER_OK)
-                        nav_toast(0, TOAST_TEXT, L("Casque débranché : en pause", "Headphones out: paused"));
+                        nav_toast(0, TOAST_TEXT, MOT_HEADPHONES_OUT_PAUSED);
                     s_jack = (int8_t)j;
                 }
                 s_jack_raw = (int8_t)j;
@@ -1716,7 +1718,7 @@ void ap_ui_loop(void)
             power_off(NULL);
             break;
         case POWER_OFF_BATTERY:
-            power_off(L("Batterie vide", "Battery empty"));
+            power_off(MOT_BATTERY_EMPTY);
             break;
         default:
             break;

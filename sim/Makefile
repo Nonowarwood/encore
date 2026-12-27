@@ -19,11 +19,13 @@ REVERSE_LISTS ?= 0
 # SWAP_VOLUME=1: VOL- raises the volume (firmware/ui/nav.h KEY_VOL_UP), as in the firmware build
 SWAP_VOLUME ?= 0
 # objects per board and key option (all are -D)
-# LANGUE, PUBLIC: as in firmware/ap.mk
-LANGUE  ?= fr
+# PUBLIC: as in firmware/ap.mk
 PUBLIC  ?= 1
-LANGUE_DEFS := $(if $(filter en,$(LANGUE)),-DLANGUE_EN) $(if $(filter 1,$(PUBLIC)),-DENCORE_PUBLIC=1)
-VAR     := $(if $(filter en,$(LANGUE)),-en)$(if $(filter 1,$(PUBLIC)),-public)
+ifneq ($(shell python3 $(ROOT)/tools/langues.py),ok)
+$(error tools/langues.py: see above)
+endif
+LANGUE_DEFS := $(if $(filter 1,$(PUBLIC)),-DENCORE_PUBLIC=1)
+VAR     := $(if $(filter 1,$(PUBLIC)),-public)
 OBJ     := $(OUT)/obj-$(BOARD)$(if $(filter 1,$(REVERSE_LISTS)),-rl)$(if $(filter 1,$(SWAP_VOLUME)),-sv)$(VAR)
 
 CC      ?= cc
@@ -43,13 +45,13 @@ CFLAGS  += -std=gnu11 -D_DEFAULT_SOURCE -DRECHORD_SIM -DRECHORD_AP_BUILD -DBOARD
            -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=incompatible-pointer-types \
            -Werror=return-type \
            -fcommon -pthread \
-           -I$(FW) -I$(FW)/drivers -I$(FW)/services -I$(FW)/player -I$(FW)/ui -I$(FW)/theme -I. \
-           -DMONDE_FICHIER='"$(abspath $(FW)/ui/monde.bin)"' -include sim_protos.h $(SDL_CFLAGS)
+           -I$(FW) -I$(FW)/drivers -I$(FW)/services -I$(FW)/player -I$(FW)/ui -I$(FW)/theme -I$(ROOT)/build/langues -I. \
+           -DMONDE_FICHIER='"$(abspath $(FW)/ui/monde.bin)"' -DLANGUES_DOSSIER='"$(abspath $(ROOT)/build/langues)"' -include sim_protos.h $(SDL_CFLAGS)
 
 # Firmware sources used as they are (ap.mk lists, minus the drivers and the core-B audio engine).
 FW_SRCS := \
   startup/ap_ui.c startup/ap_bg.c startup/ap_bt.c services/bt_keys.c services/bt_proto.c \
-  ui/ui.c ui/nav.c ui/console.c ui/dessin.c ui/monde.c ui/pochettes.c ui/ecrans.c ui/reglages.c ui/journal.c ui/rythme.c \
+  ui/ui.c ui/nav.c ui/console.c ui/dessin.c ui/monde.c ui/langues.c ui/pochettes.c ui/ecrans.c ui/reglages.c ui/journal.c ui/rythme.c \
   ui/donnees_sim.c ui/eq_page.c ui/lib_ui.c ui/np_extra.c ui/demarrage.c \
   drivers/display.c drivers/font.c drivers/font8x8.c drivers/panel_init_rknanoc.c \
   drivers/text.c drivers/fonts/fonts_s8.c \

@@ -97,8 +97,8 @@ static int build(void)
 
 const char *bt_state_text(bt_state_t st)
 {
-    static const char *const k[] = { L("Éteint", "Off"), L("Il s’allume…", "Turning on…"), L("Pas de module", "No module"), L("Allumé", "On"),
-        L("Je cherche…", "Searching…"), L("Connexion…", "Connecting…"), L("Connecté", "Connected") };
+    static const char *const k[] = { MOT_BT_OFF, MOT_TURNING_ON, MOT_NO_MODULE, MOT_BT_ON,
+        MOT_SEARCHING, MOT_CONNECTING, MOT_CONNECTED };
 
     return st <= BT_CONNECTED ? k[st] : "?";
 }
@@ -119,7 +119,7 @@ OVL_TEXT(reg) void bt_row(int i, row_t *r)
     case ROW_PAIRED:
         r->icon = TU_CASQUE;
         dev_label(r->text, sizeof r->text, g_cfg.bt_mac, g_cfg.bt_name);
-        snprintf(r->value, sizeof r->value, "%s", here(g_cfg.bt_mac) ? bt_state_text(st) : L("Connu", "Known"));
+        snprintf(r->value, sizeof r->value, "%s", here(g_cfg.bt_mac) ? bt_state_text(st) : MOT_KNOWN);
         break;
     case ROW_DEV: {
         const bt_dev_t *d = bt_scan_dev(b->idx);
@@ -134,27 +134,27 @@ OVL_TEXT(reg) void bt_row(int i, row_t *r)
     }
     case ROW_SCAN:
         r->icon = TU_REPETE;
-        snprintf(r->text, sizeof r->text, L("Chercher un appareil", "Find a device"));
+        snprintf(r->text, sizeof r->text, MOT_FIND_A_DEVICE);
         if (st == BT_SCANNING)
-            snprintf(r->value, sizeof r->value, L("Je cherche…", "Searching…"));
+            snprintf(r->value, sizeof r->value, MOT_SEARCHING);
         else if (bt_scan_count())
-            snprintf(r->value, sizeof r->value, bt_scan_count() > 1 ? L("%d trouvés", "%d found") : L("%d trouvé", "%d found"), bt_scan_count());
+            snprintf(r->value, sizeof r->value, bt_scan_count() > 1 ? MOT_N_FOUND : MOT_ONE_FOUND, bt_scan_count());
         break;
     case ROW_LEVEL:
         r->icon = TU_VOLUME;
-        snprintf(r->text, sizeof r->text, L("Volume envoyé", "Volume sent"));
+        snprintf(r->text, sizeof r->text, MOT_VOLUME_SENT);
         if (g_cfg.bt_fixed > 0)
-            snprintf(r->value, sizeof r->value, L("Celui du lecteur", "The player’s"));
+            snprintf(r->value, sizeof r->value, MOT_THE_PLAYERS);
         else
-            snprintf(r->value, sizeof r->value, g_cfg.bt_fixed ? L("Fixe, −%d dB", "Fixed, −%d dB") : L("Fixe, au maximum", "Fixed, all the way up"), -g_cfg.bt_fixed);
+            snprintf(r->value, sizeof r->value, g_cfg.bt_fixed ? MOT_FIXED_DB : MOT_FIXED_ALL_THE_WAY_UP, -g_cfg.bt_fixed);
         break;
     case ROW_DISCONNECT:
         r->icon = TU_MARCHE;
-        snprintf(r->text, sizeof r->text, L("Déconnecter", "Disconnect"));
+        snprintf(r->text, sizeof r->text, MOT_DISCONNECT);
         break;
     case ROW_FORGET:
         r->icon = TU_RETIRER;
-        snprintf(r->text, sizeof r->text, L("Oublier cet appareil", "Forget this device"));
+        snprintf(r->text, sizeof r->text, MOT_FORGET_THIS_DEVICE);
         break;
     }
 }

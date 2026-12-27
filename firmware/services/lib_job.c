@@ -18,6 +18,7 @@
  * the updater and the BT listen test use it too, from code that holds the main loop. The job keeps
  * a canary in its last word: a slice that finds it changed starts the job again.
  */
+#include "ui/langue.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -282,7 +283,7 @@ static void lists_place(void)
 
         lib_log("lib: library data on Internal: %s", why);
         if (lib_notice && s_was_lists != 0xFF)
-            lib_notice(!g_lib.mounted[1] ? "Sans carte : listes de la mémoire interne" : "Carte protégée : listes en mémoire interne");
+            lib_notice(!g_lib.mounted[1] ? MOT_NO_CARD_PLAYLISTS_IN_MEMORY : MOT_CARD_LOCKED_PLAYLISTS_IN_MEMORY);
     } else if (s_was_lists != 0xFF) {
         lib_log("lib: library data on %s", now ? "the SD card" : "Internal");
     }

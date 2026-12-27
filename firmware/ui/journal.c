@@ -231,28 +231,17 @@ OVL_TEXT(jrn) static uint32_t rang_jour(uint32_t date)   /* jours depuis le 1er 
 
 OVL_TEXT(jrn) static void nom_jour(uint32_t date, int court, char *o, int cap)
 {
-    static const char *const js[7] OVL_RODATA(jrn) = { L("Samedi", "Saturday"), L("Dimanche", "Sunday"), L("Lundi", "Monday"), L("Mardi", "Tuesday"),
-        L("Mercredi", "Wednesday"), L("Jeudi", "Thursday"), L("Vendredi", "Friday") };
-    static const char *const ms[12] OVL_RODATA(jrn) = { L("janvier", "January"), L("f\xC3\xA9vrier", "February"), L("mars", "March"),
-        L("avril", "April"), L("mai", "May"), L("juin", "June"), L("juillet", "July"), L("ao\xC3\xBBt", "August"), L("septembre", "September"),
-        L("octobre", "October"), L("novembre", "November"), L("d\xC3\xA9" "cembre", "December") };
-    static const char *const mc[12] OVL_RODATA(jrn) = { L("janv.", "Jan"), L("f\xC3\xA9vr.", "Feb"), L("mars", "Mar"), L("avr.", "Apr"),
-        L("mai", "May"), L("juin", "Jun"), L("juil.", "Jul"), L("ao\xC3\xBBt", "Aug"), L("sept.", "Sep"), L("oct.", "Oct"), L("nov.", "Nov"),
-        L("d\xC3\xA9" "c.", "Dec") };
     uint32_t s, r = rang_jour(date), m = date / 100u % 100u - 1u, j = date % 100u;
 
     if (!r) {
-        snprintf(o, (unsigned)cap, L("Sans date", "No date"));
+        snprintf(o, (unsigned)cap, MOT_NO_DATE);
         return;
     }
     if (!wallclock_now(&s) && r + 1u >= s / 86400u && r <= s / 86400u) {
-        snprintf(o, (unsigned)cap, r == s / 86400u ? L("Aujourd\xE2\x80\x99hui", "Today") : L("Hier", "Yesterday"));
+        snprintf(o, (unsigned)cap, r == s / 86400u ? MOT_TODAY : MOT_YESTERDAY);
         return;
     }
-    if (court)
-        snprintf(o, (unsigned)cap, L("%.3s. %u%s %s", "%.3s %u%s %s"), js[r % 7u], (unsigned)j, L(j == 1u ? "er" : "", ""), mc[m]);
-    else
-        snprintf(o, (unsigned)cap, "%s %u%s %s", js[r % 7u], (unsigned)j, L(j == 1u ? "er" : "", ""), ms[m]);
+    date_dite(o, cap, court ? MOT_DATE_SHORT : MOT_DATE_LONG, (int)(r % 7u), (int)j, (int)m, 0);
 }
 
 /* ---- en images --------------------------------------------------------------------------------- */
@@ -450,7 +439,7 @@ OVL_TEXT(jrn) static void r_enter(void)
     g_vue->u.j.k = (uint8_t)k;
     g_vue->u.j.sur = (uint8_t)pages(JOUR(d));
     r_remplit(d, k, g_vue, -1);
-    snprintf(g_vue->plus, sizeof g_vue->plus, L("%u titre%s", "%u song%s"), JOUR(d)->n, JOUR(d)->n L(> 1, != 1) ? "s" : "");
+    nombre_dit(g_vue->plus, sizeof g_vue->plus, JOUR(d)->n, MOT_N_SONG, MOT_N_SONGS);
 }
 
 OVL_TEXT(jrn) static int r_saut(int p, int sens, char *mot, int cap)
@@ -562,7 +551,7 @@ OVL_TEXT(jrn) static void ouvre_journal(void)
     if (J.nj && g_cfg.astuces < 2) {                      /* (deux fois seulement) */
         g_cfg.astuces++;
         config_save_later();
-        console_mot(L("Touche menu : tout en texte", "Menu key: everything as text"), TOAST_TEXT, 2600);
+        console_mot(MOT_MENU_KEY_EVERYTHING_AS_TEXT, TOAST_TEXT, 2600);
     }
 }
 
@@ -590,7 +579,7 @@ OVL_TEXT(jrn) int journal_op(int op, int i, void *a, void *b, void *c)
 
             nom_jour(JOUR(r_jour(i, &k))->date, 1, a, *(int *)b);
         } else {
-            snprintf(a, (unsigned)*(int *)b, "Journal");
+            snprintf(a, (unsigned)*(int *)b, "%s", MOT_JOURNAL);
         }
         break;
     }
@@ -613,8 +602,8 @@ static void rt(char *o, int cap) { ap_journal(R_TITRE, nav_cursor(), o, &cap, 0)
 
 static void vide(const char **l1, const char **l2)
 {
-    *l1 = g_cfg.journal ? L("Rien pour l\xE2\x80\x99instant", "Nothing yet") : L("Journal en pause", "Journal paused");
-    *l2 = g_cfg.journal ? L("Tes \xC3\xA9" "coutes s\xE2\x80\x99\xC3\xA9" "criront ici", "What you play will show up here") : L("R\xC3\xA9glages, puis Syst\xC3\xA8me", "Settings, then System");
+    *l1 = g_cfg.journal ? MOT_NOTHING_YET : MOT_JOURNAL_PAUSED;
+    *l2 = g_cfg.journal ? MOT_WHAT_YOU_PLAY_WILL_SHOW_UP : MOT_SETTINGS_THEN_SYSTEM;
 }
 
 static const keydef_t k_jrn[] = {
@@ -623,7 +612,7 @@ static const keydef_t k_jrn[] = {
 };
 
 const page_t pg_journal = {
-    .name = "journal", .kind = PK_LIST, .icon = TU_JOURNAL, .live = 2, .keys = k_jrn, .title = "Journal",
+    .name = "journal", .kind = PK_LIST, .icon = TU_JOURNAL, .live = 2, .keys = k_jrn, .title = MOT_JOURNAL,
     .count = jc, .row = jr, .act = ja, .enter = je, .couv = jv, .saut = js, .vide = vide,
 };
 const page_t pg_releve = {

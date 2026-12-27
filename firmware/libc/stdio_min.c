@@ -160,6 +160,14 @@ int vsnprintf(char *buf, size_t cap, const char *fmt, va_list ap)
         }
     }
 done:
+    if (p == end && p > buf) {         /* a full buffer never ends on half a UTF-8 character */
+        char *q = p - 1;
+
+        while (q > buf && (*q & 0xC0) == 0x80)
+            q--;
+        if ((*q & 0xC0) == 0xC0 && p - q < ((*q & 0xF0) == 0xF0 ? 4 : (*q & 0xE0) == 0xE0 ? 3 : 2))
+            p = q;
+    }
     if (cap > 0)
         *p = '\0';
     return (int)(p - buf);

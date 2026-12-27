@@ -54,12 +54,13 @@ MEMORY
 {
     /* FW_CODE: code + rodata + vector table + the .data load image.
        Executes in place from the loaded image at 0x03050000-based addresses.
-       It ends where the fonts window starts (0x03077900: Doom's AHI block is
-       linked there); until 2026-11-30 it stopped at 0x03077820, the
+       It ends where the fonts window starts (0x03076F00 since 2026-12-27: the
+       words left the code for that window, ui/langue.h; before, 0x03077900, where
+       Doom's AHI block is linked); until 2026-11-30 it stopped at 0x03077820, the
        reference's resident span, and the 224 B between were unused (core A
        cleanup item 2, build/reports/CORE_MEMORY_STUDY.md). The hard payload
        limit is 0x56AB8 (0x57068 minus the 0x5B0 prefix), far above. */
-    FW_CODE (rx)  : ORIGIN = 0x03050000, LENGTH = 0x00027900
+    FW_CODE (rx)  : ORIGIN = 0x03050000, LENGTH = 0x00026F00
 
     /* FW_RAM: initialized data + bss.  Starts at the top of the main stack
        (SP = 0x03004000); the 16 KiB BELOW 0x03004000 is the stack zone
@@ -370,8 +371,9 @@ __fw_code_end     = ORIGIN(FW_CODE) + LENGTH(FW_CODE);   /* (tools/ap_size.py) *
 __fonts_ram_start = ALIGN(ORIGIN(FW_CODE) + LENGTH(FW_CODE), 256);
 __fonts_ram_end   = 0x0308FF00;
 __fond_ram        = __fonts_ram_end - 5632;   /* the wallpaper's rows and colours (ui/dessin.h FOND_RAM; donnees.py keeps the letters under it) */
-ASSERT(__fonts_ram_end - __fonts_ram_start >= 0x17000,
-       "the fonts window must hold the fonts module (about 92 KiB)")
+__mots            = __fond_ram - 9728;        /* the words of the chosen language (ui/langue.h MOTS_PLACE, ui/langues.c) */
+ASSERT(__fonts_ram_end - __fonts_ram_start == 102400,
+       "the fonts window: outils/donnees.py FENETRE, sim/sim_hw.c FENETRE and Makefile TEXT_FONTS_MAX say its size too")
 
 /* ---- the overlays (services/ovl.h) ------------------------------------
  * The resident image never refers into an overlay: only through the header at OVL_WIN, which

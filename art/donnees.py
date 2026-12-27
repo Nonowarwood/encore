@@ -9,7 +9,7 @@ from pathlib import Path
 from commun import UI
 from polices import cuire, BASE, POLICES
 
-FENETRE = 99840 - 5632                              # firmware_ap.ld : la place prevue pour les lettres, moins le fond d'ecran (dessin.h FOND_RAM)
+FENETRE = 102400 - 5632 - 9728                      # firmware_ap.ld : la fenetre des lettres, moins le fond d'ecran (dessin.h FOND_RAM) et les textes (langue.h MOTS_PLACE)
 NOMS = ["s28", "s20", "s17", "s14", "f15", "f13", "f12"]
 LATIN = ({chr(c) for c in range(0xA1, 0x100)} - {"\u00ad"}) | set("ŁłŚśĆćŻżŹźĘęĄąŃńĞğŞşİıŠšČčŘřŽžĚě")   # (les autres accents : dessin.c replie)
 RARES = set("ĽľŇňŤťĎďŐőŰűŮůȘșȚțĀāĒēĪīŌōŪū")
@@ -44,10 +44,10 @@ def par_teinte(noms, **k): return {t: noms.index(n) for n, l in k.items() for t 
 TEINTES = par_teinte("violet turquoise jaune raisin baie kiwi orange gris glacier".split(),
     violet="encours touches casque suivant avance paroles", turquoise="albums son maj volume", jaune="artistes annees affichage crayon",
     raisin="titres usb lune", baie="favoris alerte marche retirer", kiwi="journal listes batterie ajouter coche", orange="hasard genres horloge repete",
-    gris="reglages systeme cadenas lettre puce", glacier="explorer dossiers bluetooth file carte")
+    gris="reglages systeme cadenas lettre puce", glacier="explorer dossiers bluetooth file carte langue")
 SITE = par_teinte("bleu violet orange rose jaune vert cyan ardoise rouge".split(),
     bleu="encours dossiers son casque suivant", violet="albums usb lune paroles", orange="artistes genres horloge repete", rose="titres touches avance",
-    jaune="hasard annees affichage crayon", vert="journal listes batterie ajouter coche", cyan="explorer bluetooth file carte maj volume",
+    jaune="hasard annees affichage crayon", vert="journal listes batterie ajouter coche", cyan="explorer bluetooth file carte maj volume langue",
     ardoise="reglages systeme cadenas lettre puce", rouge="favoris alerte marche retirer")
 
 corps, tete = bytearray(), bytearray()
@@ -73,8 +73,9 @@ for table in (TEINTES, SITE): couleurs += bytes(table[n] for n in tuiles["noms"]
 fin = struct.pack("<IIII", pose(fiche(tuiles["fiches"][:nt * 3])), pose(fiche(tuiles["fiches"][nt * 3:])), pose(base64.b64decode(tuiles["px"])), pose(couleurs))
 bloc = b"CNS1" + struct.pack("<BBH", nt, np, 7) + bytes(tete) + fin + bytes(corps)
 while len(bloc) % 4: bloc += b"\0"
-print(f"en tout {len(bloc)} octets sur {FENETRE}")
-assert len(bloc) <= FENETRE, "trop gros pour la fenetre des lettres"
+cases = (FENETRE - len(bloc) - 1024) // 72          # ui/monde.c : les lettres du monde gardees en memoire (un ecran coreen en montre 60 a 80)
+print(f"en tout {len(bloc)} octets sur {FENETRE}, {cases} lettres du monde gardees")
+assert cases >= 100, "trop gros : il ne reste pas assez de place aux lettres du monde"
 ui = UI
 (ui / "donnees.bin").write_bytes(bloc)
 mots = struct.unpack(f"<{len(bloc) // 4}I", bloc)
