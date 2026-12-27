@@ -228,7 +228,11 @@ static int vedette(const vue_t *v, place_t *p)
         return np_loaded();
     } else if (g == &pg_paroles) {
         *p = (place_t){ g_lect.couv, 10, 6, 28, 6, 0 };
-    } else if (g->kind == PK_LIST && g->couv && v->n) {
+    } else if (g->kind == PK_CUSTOM && v->couv.f.size) {  /* une carte du Bilan : sa place est dans l1 (ui/lib_bilan.c) */
+        const uint8_t *k = (const uint8_t *)v->l1;
+
+        *p = (place_t){ v->couv, k[0], k[1], k[2], k[3], 0 };
+    } else if (g->kind == PK_LIST && g->couv && !g->draw && v->n) {
         *p = (place_t){ v->couv, 208, 28, 104, 13, 0 };
     } else {
         return 0;
@@ -466,7 +470,9 @@ static void liste(const vue_t *v)
     }
     d_remet(q);
     if (!large) {
-        if (!g_sans)
+        if (v->p->draw)                                   /* (les listes automatiques : quatre pochettes) */
+            v->p->draw();
+        else if (!g_sans)
             c_tuile(&v->couv, 208, 28, 104, 13, 0, 32);
         d_texte(&P_f13, 260, 149, v->l1, BLANC, 108, 1, 32);
         d_texte(&P_f12, 260, 164, v->l2, GRIS, 108, 1, 32);
@@ -761,6 +767,9 @@ static void oreille(int dt)
     (void)joue;
 }
 
+/* Une carte du Bilan : le fond s'eteint et rien n'y bat (un mur de pochettes ne se relit pas a chaque temps). */
+static int carte(void) { return g_vue->p && g_vue->p->kind == PK_CUSTOM && g_vue->n; }
+
 static int lueur(int dt)
 {
     place_t p;
@@ -769,7 +778,7 @@ static int lueur(int dt)
 
     if (g_fond.f.size) {                                  /* une image : claire derriere les pochettes, sombre sous un texte */
         const page_t *q = g_vue->p;
-        int k = q == &pg_fonds ? 32 : q && q->kind == PK_ETAGERE ? 28 : q == &pg_np ? 22 : 12;
+        int k = q == &pg_fonds ? 32 : q && q->kind == PK_ETAGERE ? 28 : q == &pg_np ? 22 : carte() ? 9 : 12;
 
         if (g_fond.clair != k) {
             int d = dt / 12 + 1, v = g_fond.clair;
@@ -782,7 +791,7 @@ static int lueur(int dt)
     but[1] = (c >> 5 & 63) * 255 / 63;
     but[2] = (c & 31) * 255 / 31;
     for (int i = 0; i < 3; i++) {
-        int b = texte ? 18 * 64 + but[i] * 64 / 20 : 25 * 64 + but[i] * 64 * 17 / 100, d = b - E.lueur[i], a = d * dt * 7 / 1000;
+        int b = carte() ? 14 * 64 : texte ? 18 * 64 + but[i] * 64 / 20 : 25 * 64 + but[i] * 64 * 17 / 100, d = b - E.lueur[i], a = d * dt * 7 / 1000;
 
         if (!a && d)
             a = d > 0 ? 1 : -1;
@@ -858,6 +867,9 @@ void console_tic(uint32_t now)
         if (g_vue->p->kind == PK_ETAGERE)
             E.etagere = g_vue->pos;
         prepare(g_vue);
+    } else if (carte() && g_vue->v < 1700) {              /* (elle se pose : ui/comptes.h FIN_ANIM) */
+        g_vue->v += dt;
+        bouge = 1;
     }
     oreille(dt);
     vit = lueur(dt);
@@ -885,7 +897,7 @@ void console_tic(uint32_t now)
         ui_invalidate_all();
         return;
     }
-    if (vit || (g_cfg.rythme && player_get_state() == PLAYER_PLAYING)) {
+    if (!carte() && (vit || (g_cfg.rythme && player_get_state() == PLAYER_PLAYING))) {
         uint32_t pas = cout * 3u < 50u ? 50u : cout * 3u > 200u ? 200u : cout * 3u;
 
         if (now - E.bat >= pas) {

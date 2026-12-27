@@ -145,7 +145,7 @@ OVL_TEXT(reg) static void set(const char *k, const char *v)
     else if (!strcmp(k, "suite") && (i = pick(v, k_off_on, 2)) >= 0)
         g_cfg.suite = (uint8_t)i;
     else if (!strcmp(k, "astuces"))
-        g_cfg.astuces = (uint8_t)(atoi(v) & 3);
+        g_cfg.astuces = (uint8_t)(atoi(v) & 15);
     else if (!strcmp(k, "list_up") && (i = pick(v, k_vkey, 2)) >= 0)
         g_cfg.keys_list = (uint8_t)i;
     else if (!strcmp(k, "volume_up") && (i = pick(v, k_vkey, 2)) >= 0)

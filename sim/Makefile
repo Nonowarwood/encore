@@ -52,6 +52,7 @@ CFLAGS  += -std=gnu11 -D_DEFAULT_SOURCE -DRECHORD_SIM -DRECHORD_AP_BUILD -DBOARD
 FW_SRCS := \
   startup/ap_ui.c startup/ap_bg.c startup/ap_bt.c services/bt_keys.c services/bt_proto.c \
   ui/ui.c ui/nav.c ui/console.c ui/dessin.c ui/monde.c ui/langues.c ui/pochettes.c ui/ecrans.c ui/reglages.c ui/journal.c ui/rythme.c \
+  ui/comptes.c ui/cartes.c ui/lib_bilan.c \
   ui/donnees_sim.c ui/eq_page.c ui/lib_ui.c ui/np_extra.c ui/demarrage.c \
   drivers/display.c drivers/font.c drivers/font8x8.c drivers/panel_init_rknanoc.c \
   drivers/text.c drivers/fonts/fonts_s8.c \

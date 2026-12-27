@@ -26,7 +26,7 @@ typedef struct {
     int32_t pos, v;               /* la place du defilement, 1/65536 de ligne, et sa vitesse */
     uint32_t choisi;              /* depuis quand cette ligne est choisie */
     uint8_t tuile;                /* l'en-tete */
-    char titre[72], plus[24];
+    char titre[72], plus[32];
     couv_t couv;                  /* la pochette de la ligne choisie, ses legendes */
     char l1[LEGENDE], l2[LEGENDE];
     int16_t couv_i;               /* a quelle ligne elle est, -1 : a chercher */

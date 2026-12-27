@@ -264,8 +264,8 @@ void lib_request(int vol, int full)
         return;
     if (s_want[vol] < (full ? 2 : 1))
         s_want[vol] = (uint8_t)(full ? 2 : 1);
-    if (s_active == vol && full)
-        job_abort("a full refresh asked for");
+    /* (a job of this volume stops in lib_step: stopping it loads the walk or the build in the phase window, and the
+     * asker may be the Settings page, which runs from that very window) */
 }
 
 /* Where the lists are now, and the one-line notice when that is not where the setting says. */
@@ -293,11 +293,24 @@ static void lists_place(void)
     s_was_lists = (uint8_t)now;
 }
 
-/* Settings > Library data changed: the lists to the new place, the card's index there next. */
-void lib_data_changed(void)
+/* The listening recap and the automatic playlists (ui/comptes.h, ui/lib_bilan.c): counted here, a slice a pass, in this job's
+ * own scratch buffer; an index being built starts again after. Weak: the host tests have no UI. */
+int comptes_veut(void) __attribute__((weak));
+int comptes_pas(void) __attribute__((weak));
+void comptes_ferme(void) __attribute__((weak));
+
+/* Settings > Library data changed: the lists to the new place, the card's index there next. Asked for by the Settings
+ * page, done by the next lib_step (as lib_request's stop: never under the page's own code). */
+static uint8_t s_data;
+
+void lib_data_changed(void) { s_data = 1; }
+
+static void data_place(void)
 {
     int was = s_was_lists;
 
+    if (comptes_ferme)
+        comptes_ferme();
     lists_place();
     if (was == 1 && g_lib.lists_vol == 0 && m3u_move_all && g_lib.mounted[1]) {
         char b[24];
@@ -323,8 +336,16 @@ int lib_step(void)
     uint32_t rd0;
     int r, st0;
 
+    if (s_data) {
+        s_data = 0;
+        data_place();
+    }
+    if (s_active >= 0 && s_want[s_active] == 2)
+        job_abort("a full refresh asked for");
     if (CANARY != s_canary) {            /* someone else had the scratch buffer (it is ours now) */
         idx_cache_drop();
+        if (comptes_ferme)
+            comptes_ferme();
         if (s_active >= 0) {
             job_abort("the scratch buffer was used (USB disk, update): again");
             s_want[j->vol] = 1;
@@ -334,6 +355,21 @@ int lib_step(void)
 
     if (lib_adding && lib_adding()) {    /* (songs being added to a list: a slice of their own) */
         lib_add_step(LIB_STEP_US);
+        return 1;
+    }
+    if (comptes_veut && comptes_veut()) {
+        if (s_active >= 0) {
+            r = j->full ? 2 : 1;
+            job_abort("the recap first");
+            s_want[j->vol] = (uint8_t)r;
+        }
+        if (!lib_io_ok())
+            return 1;
+        g_lib.busy = 1;                  /* (the covers' pieces kept under this buffer: ui/dessin.c) */
+        lib_wdue = 0;
+        lib_slice_wr = fs_target_nwr;
+        if (comptes_pas())
+            g_lib.busy = 0;
         return 1;
     }
     if (s_active < 0) {
@@ -461,6 +497,8 @@ void lib_vol_event(int vol, int ev)
 {
     if (vol < 0 || vol > 1)
         return;
+    if (comptes_ferme)                   /* (its files first: the volume may be gone; it starts again by itself) */
+        comptes_ferme();
     switch (ev) {
     case LIB_EV_GONE:
         if (vol == 1)

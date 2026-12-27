@@ -19,7 +19,7 @@ extern char g_mots[];
 extern const char __mots[];
 #define MOTS (__mots)
 #endif
-#define MOTS_PLACE 9728u                             /* firmware_ap.ld, __mots .. __fond_ram */
+#define MOTS_PLACE 10240u                            /* firmware_ap.ld, __mots .. __fond_ram */
 #include "mots.h"
 
 extern uint8_t g_langue_la;                          /* la langue de la table, plus un ; 0 : pas de table */
@@ -37,7 +37,7 @@ void date_dite(char *o, int cap, const char *forme, int semaine, int jour, int m
 #define ENCORE_MONDE 1                               /* les autres ecritures, lues dans l'image (ui/monde.c) */
 #endif
 
-#define ENCORE_VERSION "1.1"
+#define ENCORE_VERSION "1.2"
 #define ENCORE_DOSSIER "/Internal/ENCORE"            /* le journal, et les fonds d'ecran dans : */
 #define ENCORE_FONDS "WALLPAPERS"
 #define ENCORE_CACHE "ENCORE"

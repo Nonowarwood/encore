@@ -390,3 +390,38 @@ BATTERY_EMPTY=배터리 없음
 
 # New playlists
 PLAYLIST_NUMBER=재생목록 %d
+
+# Recap, automatic playlists
+RECAP=결산
+SIX_CARDS=여섯 장의 카드로 보는 내 음악
+TOP_THIS_MONTH=이번 달 1위 %s
+COUNTING_YOUR_PLAYS=들은 곡을 세는 중…
+PLAY_PLAYS_THE_CARD=재생: 카드 듣기, 메뉴: 기간 바꾸기
+PERIOD=기간
+THIS_MONTH=이번 달
+LAST_MONTH=지난달
+THIS_YEAR=올해
+SINCE_THE_START=전체 기간
+MONTH_AND_YEAR=$a년 $m
+SINCE=%s부터
+ALL_TIME=전체
+N_PLAY=회 재생
+N_PLAYS=회 재생
+HOURS_OF_MUSIC=음악 %u시간
+MINUTES_OF_MUSIC=음악 %u분
+HEADLINER=헤드라이너
+TIMES_THAT_DAY=$m $d일에 %u번
+HOUR_SIGN=시
+YOUR_PEAK_HOUR=가장 많이 들은 시간
+AUTOMATIC=자동
+YOURS=내 목록
+MOST_PLAYED=많이 들은 곡
+RECENTLY_ADDED=최근 추가한 곡
+MISSED=한동안 안 들은 곡
+NEVER_PLAYED=아직 안 들은 곡
+IN_THIRTY_DAYS=최근 30일
+THE_NEWEST=새로 들어온 곡
+YOU_LOVED_THEM=좋아하던 곡
+TO_DISCOVER=들어 볼 곡
+ADDED_ON=$c $d일 추가
+MONTHS_AGO=%u개월 전

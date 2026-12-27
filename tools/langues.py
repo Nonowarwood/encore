@@ -48,6 +48,13 @@ for cle, _ in LANGUES:
     tables.append({k: t.get(k, v) for k, v in base.items()})
     if "--manque" in sys.argv: print(cle, "in English:", " ".join(k for k in base if k not in t) or "-")
 
+# The icons' names (tuiles.h) and their drawings (donnees.bin) are made one after the other: with an old one of the two, the player finds
+# no letters at all. So nothing gets built then.
+ui = R / "firmware/ui"
+noms, faits = (ui / "tuiles.h").read_text(), (ui / "donnees.bin").read_bytes()[4:6]
+voulus = tuple(len(re.findall(rf"\b{p}_[A-Z0-9_]+\b", noms[:re.search(rf"\b{p}_N\b", noms).start()])) for p in ("TU", "PT"))
+if voulus != tuple(faits): erreur(f"tuiles.h has {voulus} icons and donnees.bin {tuple(faits)}: make donnees.bin again (donnees.py)")
+
 ou, place = {}, 4                                   # (4: the layout's signature)
 for k in base:
     ou[k] = place; place += max(len(t[k].encode()) for t in tables) + 1

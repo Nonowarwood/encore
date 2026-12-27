@@ -159,6 +159,7 @@ static int save_shot(const char *path)
  *   usbdisk CMD        a cable in; the next USB disk session runs CMD (sh) on the images, then ejects
  *   cableout           the cable out
  *   cablereste         from now on an eject leaves the cable in
+ *   seul N             as if N songs had been heard since the last key (ui/journal.h JOURNAL_SEUL)
  *   dachost MS         a host sees the USB DAC MS after its session starts (-1, the default: none)
  *   jackout / jackin   the headphones pulled out / put in
  *   quit
@@ -215,6 +216,10 @@ static void script_step(void)
             extern int g_sim_dac_host;
 
             g_sim_dac_host = atoi(arg);
+        } else if (!strcmp(cmd, "seul") && n >= 2) {
+            extern uint8_t g_seul;
+
+            g_seul = (uint8_t)atoi(arg);
         } else if (!strcmp(cmd, "cablereste")) {   /* the next ejects leave the cable in */
             extern int g_sim_cable_stays;
 

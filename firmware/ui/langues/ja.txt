@@ -390,3 +390,38 @@ BATTERY_EMPTY=電池切れ
 
 # New playlists
 PLAYLIST_NUMBER=リスト %d
+
+# Recap, automatic playlists
+RECAP=まとめ
+SIX_CARDS=6枚のカードで見る音楽
+TOP_THIS_MONTH=今月の1位 %s
+COUNTING_YOUR_PLAYS=再生回数を集計中…
+PLAY_PLAYS_THE_CARD=再生：カードを聴く、メニュー：期間
+PERIOD=期間
+THIS_MONTH=今月
+LAST_MONTH=先月
+THIS_YEAR=今年
+SINCE_THE_START=すべての期間
+MONTH_AND_YEAR=$a年$m
+SINCE=%sから
+ALL_TIME=すべて
+N_PLAY=回再生
+N_PLAYS=回再生
+HOURS_OF_MUSIC=音楽 %u時間
+MINUTES_OF_MUSIC=音楽 %u分
+HEADLINER=ヘッドライナー
+TIMES_THAT_DAY=$m$d日に%u回
+HOUR_SIGN=時
+YOUR_PEAK_HOUR=いちばん聴いた時間
+AUTOMATIC=自動
+YOURS=自分のリスト
+MOST_PLAYED=よく聴く曲
+RECENTLY_ADDED=最近追加した曲
+MISSED=ごぶさたの曲
+NEVER_PLAYED=まだ聴いていない曲
+IN_THIRTY_DAYS=この30日
+THE_NEWEST=新しく入った曲
+YOU_LOVED_THEM=大好きだった曲
+TO_DISCOVER=これから聴く曲
+ADDED_ON=$c$d日に追加
+MONTHS_AGO=%uか月前

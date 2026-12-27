@@ -11,6 +11,7 @@
 
 #define JOURNAL_DOSSIER ENCORE_DOSSIER
 #define JOURNAL_FICHIER JOURNAL_DOSSIER "/JOURNAL.TXT"
+#define JOURNAL_SEUL 40           /* autant de titres sans une touche : plus personne n'ecoute, on ne note plus */
 
 /* Tout passe par une entree : le code est dans un overlay (startup/ap_ovl.c ap_journal). */
 enum { J_COUNT, J_ROW, J_ACT, J_ENTER, J_COUV, J_SAUT, J_TICK, J_OUVRE, J_NOTE, R_COUNT, R_ACT, R_ENTER, R_SAUT, R_TITRE };

@@ -47,6 +47,9 @@ AP_UI_SRCS := \
   firmware/ui/ecrans.c \
   firmware/ui/reglages.c \
   firmware/ui/journal.c \
+  firmware/ui/comptes.c \
+  firmware/ui/cartes.c \
+  firmware/ui/lib_bilan.c \
   firmware/ui/eq_page.c \
   firmware/ui/lib_ui.c
 
@@ -204,7 +207,7 @@ AP_CFLAGS := $(AP_ARCH_FLAGS) -Os -Wall \
 # AP_OVL_WRAP: the overlays' functions resident code calls by name; each call from another object
 # reaches a gate (__wrap_<name>, firmware/startup/ap_ovl.c) that loads or checks the overlay.
 AP_OVLS := usbdac:ov_dac usbout:ov_uout dev:ov_dev fsw:ov_fsw lib:ov_lib libtag:ov_ltag lwalk:ov_lwalk lbuild:ov_lbld \
-  npx:ov_npx viz:ov_viz jrn:ov_jrn reg:ov_reg
+  npx:ov_npx viz:ov_viz jrn:ov_jrn reg:ov_reg cal:ov_cal bil:ov_bil
 comma := ,
 AP_OVL_WRAP := $(addprefix -Wl$(comma)--wrap=,usb_uac_key \
   usb_out_active usb_out_status usb_out_start usb_out_stop usb_out_poll usb_out_set_format \

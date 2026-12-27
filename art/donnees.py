@@ -9,13 +9,13 @@ from pathlib import Path
 from commun import UI
 from polices import cuire, BASE, POLICES
 
-FENETRE = 102400 - 5632 - 9728                      # firmware_ap.ld : la fenetre des lettres, moins le fond d'ecran (dessin.h FOND_RAM) et les textes (langue.h MOTS_PLACE)
+FENETRE = 102400 - 5632 - 10240                     # firmware_ap.ld : la fenetre des lettres, moins le fond d'ecran (dessin.h FOND_RAM) et les textes (langue.h MOTS_PLACE)
 NOMS = ["s28", "s20", "s17", "s14", "f15", "f13", "f12"]
 LATIN = ({chr(c) for c in range(0xA1, 0x100)} - {"\u00ad"}) | set("ŁłŚśĆćŻżŹźĘęĄąŃńĞğŞşİıŠšČčŘřŽžĚě")   # (les autres accents : dessin.c replie)
 RARES = set("ĽľŇňŤťĎďŐőŰűŮůȘșȚțĀāĒēĪīŌōŪū")
 LATIN |= RARES | set("€™„‚‹›") ; LATIN -= set("¢£¤¥¦§¨ª¬¯±²³´¶¸¹º¼½¾÷")   # (les plus rares : monde.py)
 tous = sorted(BASE | LATIN)
-grands = sorted(set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#:?.…−- "))   # s28 : l'initiale d'une liste, l'heure
+grands = sorted(set("ABCDEFGHIJKLMNOPQRSTUVWXYZÉÛ0123456789#:?.…−- "))   # s28 : l'initiale d'une liste, l'heure
 polices = {**cuire(grands, ["s28"]), **cuire(tous, NOMS[1:])}
 if True:                                            # (les deux petites se passent des accents rares : ceux de monde.py leur ressemblent)
     from viet import ajoute
@@ -42,12 +42,12 @@ PALETTES = [
 DESSIN = [0xfff8ea, 0x24273a, 0xffffff, 0xffffff]
 def par_teinte(noms, **k): return {t: noms.index(n) for n, l in k.items() for t in l.split()}
 TEINTES = par_teinte("violet turquoise jaune raisin baie kiwi orange gris glacier".split(),
-    violet="encours touches casque suivant avance paroles", turquoise="albums son maj volume", jaune="artistes annees affichage crayon",
+    violet="encours touches casque suivant avance paroles", turquoise="albums son maj volume", jaune="artistes annees affichage crayon bilan etoile",
     raisin="titres usb lune", baie="favoris alerte marche retirer", kiwi="journal listes batterie ajouter coche", orange="hasard genres horloge repete",
     gris="reglages systeme cadenas lettre puce", glacier="explorer dossiers bluetooth file carte langue")
 SITE = par_teinte("bleu violet orange rose jaune vert cyan ardoise rouge".split(),
     bleu="encours dossiers son casque suivant", violet="albums usb lune paroles", orange="artistes genres horloge repete", rose="titres touches avance",
-    jaune="hasard annees affichage crayon", vert="journal listes batterie ajouter coche", cyan="explorer bluetooth file carte maj volume langue",
+    jaune="hasard annees affichage crayon bilan etoile", vert="journal listes batterie ajouter coche", cyan="explorer bluetooth file carte maj volume langue",
     ardoise="reglages systeme cadenas lettre puce", rouge="favoris alerte marche retirer")
 
 corps, tete = bytearray(), bytearray()

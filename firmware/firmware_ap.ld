@@ -234,7 +234,7 @@ SECTIONS
             *(.ovl.lbuild.*)
             *lib_build.o(.text* .rodata*)
             *lib_sort.o(.text* .rodata*)
-            *lib_io.o(.text.lr_rec16 .text.lr_rec_raw .text.lr_attach)   /* (the build's and its sort's only) */
+            /* (lr_rec16, lr_rec_raw, lr_attach: with the library, ui/comptes.c reads with them too) */
             *lib_coll.o(.text.lib_letter)
             . = ALIGN(4);
         }
@@ -253,6 +253,22 @@ SECTIONS
             KEEP(*(.ovl_hdr.reg))
             *(.ovl.reg.*)
             *(.text.ovl_reg .ovl_text_reg .rodata.ovl_reg .rodata.ovl_reg.*)
+            . = ALIGN(4);
+        }
+        /* the recap: counting the journal (ui/comptes.c), drawing its cards (ui/cartes.c) */
+        .ovl_cal
+        {
+            KEEP(*(.ovl_hdr.cal))
+            *(.ovl.cal.*)
+            *comptes.o(.text* .rodata*)
+            . = ALIGN(4);
+        }
+        .ovl_bil
+        {
+            KEEP(*(.ovl_hdr.bil))
+            *(.ovl.bil.*)
+            *cartes.o(.text* .rodata*)
+            *(.text.ovl_bil .ovl_text_bil .rodata.ovl_bil .rodata.ovl_bil.*)   /* Renommer (ui/lib_ui.c) */
             . = ALIGN(4);
         }
     }
@@ -371,7 +387,7 @@ __fw_code_end     = ORIGIN(FW_CODE) + LENGTH(FW_CODE);   /* (tools/ap_size.py) *
 __fonts_ram_start = ALIGN(ORIGIN(FW_CODE) + LENGTH(FW_CODE), 256);
 __fonts_ram_end   = 0x0308FF00;
 __fond_ram        = __fonts_ram_end - 5632;   /* the wallpaper's rows and colours (ui/dessin.h FOND_RAM; donnees.py keeps the letters under it) */
-__mots            = __fond_ram - 9728;        /* the words of the chosen language (ui/langue.h MOTS_PLACE, ui/langues.c) */
+__mots            = __fond_ram - 10240;       /* the words of the chosen language (ui/langue.h MOTS_PLACE, ui/langues.c) */
 ASSERT(__fonts_ram_end - __fonts_ram_start == 102400,
        "the fonts window: outils/donnees.py FENETRE, sim/sim_hw.c FENETRE and Makefile TEXT_FONTS_MAX say its size too")
 
@@ -399,14 +415,23 @@ ASSERT(__ovl_lph_end <= 0x0304F000, "the phase window must stay below the loaded
 ASSERT(ovl_hdr_lwalk == ORIGIN(OVL_LPH) && ovl_hdr_lbuild == ORIGIN(OVL_LPH), "the phases must start with their headers")
 ASSERT(SIZEOF(.ovl_lwalk) <= LENGTH(OVL_LPH), "the walk overlay is over the phase window")
 ASSERT(SIZEOF(.ovl_lbuild) <= LENGTH(OVL_LPH), "the build overlay is over the phase window")
-/* Console's journal and settings: called from the main loop only, never from the library's code */
+/* Console's journal and settings: called from the main loop only, never from the library's code. The journal names its two
+   pages, in the library's (ui/lib_bilan.c), which is there before it: the menu opens it from there */
 NOCROSSREFS_TO(.ovl_jrn .vectors .text .data .ovl_fsw .ovl_lib .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
 NOCROSSREFS_TO(.ovl_reg .vectors .text .data .ovl_fsw .ovl_lib .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
-NOCROSSREFS(.ovl_jrn .ovl_lib .ovl_fsw .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
+NOCROSSREFS(.ovl_jrn .ovl_fsw .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
 NOCROSSREFS(.ovl_reg .ovl_lib .ovl_fsw .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
 ASSERT(ovl_hdr_jrn == ORIGIN(OVL_LPH) && ovl_hdr_reg == ORIGIN(OVL_LPH), "Console's overlays must start with their headers")
 ASSERT(SIZEOF(.ovl_jrn) <= LENGTH(OVL_LPH), "the journal overlay is over the phase window")
 ASSERT(SIZEOF(.ovl_reg) <= LENGTH(OVL_LPH), "the settings overlay is over the phase window")
+/* the recap: counting and the cards call the library's code, as the phases do (only the library opens them) */
+NOCROSSREFS_TO(.ovl_cal .vectors .text .data .ovl_fsw .ovl_lib .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
+NOCROSSREFS_TO(.ovl_bil .vectors .text .data .ovl_fsw .ovl_lib .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
+NOCROSSREFS(.ovl_cal .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
+NOCROSSREFS(.ovl_bil .ovl_usbdac .ovl_usbout .ovl_dev .ovl_libtag .ovl_npx .ovl_viz)
+ASSERT(ovl_hdr_cal == ORIGIN(OVL_LPH) && ovl_hdr_bil == ORIGIN(OVL_LPH), "the recap's overlays must start with their headers")
+ASSERT(SIZEOF(.ovl_cal) <= LENGTH(OVL_LPH), "the counting overlay is over the phase window")
+ASSERT(SIZEOF(.ovl_bil) <= LENGTH(OVL_LPH), "the cards overlay is over the phase window")
 /* prg calls resident code only; a program gets 0x03030000..0x0304C000 (sdk/include/gilb_app.h
    GILB_APP_BASE..GILB_APP_END): the input ring and the windows below this one, never this one */
 /* ... and prg calls no overlay: a resident file's OVL_TEXT function lives in one (fs_list_dir_each is

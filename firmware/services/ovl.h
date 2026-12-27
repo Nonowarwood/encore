@@ -33,8 +33,9 @@
 /* OVL_JRN: Console's listening journal (ui/journal.c), in the library job's phase window */
 /* OVL_REG: Console's settings (ui/reglages.c), GILB.TXT's reader, the Bluetooth page; the same window
  * (USB-C earphones hold the modes' one, and the settings must work with them) */
+/* OVL_CAL, OVL_BIL: the recap and the automatic playlists (ui/comptes.h): counting the journal, drawing the cards; the same window */
 enum { OVL_NONE = 0, OVL_USBDAC, OVL_USBOUT, OVL_DEV, OVL_FSW, OVL_LIB, OVL_LIBTAG, OVL_LWALK, OVL_LBUILD, OVL_NPX,
-       OVL_VIZ, OVL_JRN, OVL_REG, OVL_COUNT };
+       OVL_VIZ, OVL_JRN, OVL_REG, OVL_CAL, OVL_BIL, OVL_COUNT };
 
 #define OVL_MAGIC 0x314C564Fu        /* "OVL1" */
 

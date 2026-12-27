@@ -279,7 +279,7 @@ void nav_wake(void)
     const page_t *p = nav_top();
 
     s_touche = time_ms();
-    if (p && p->kind != PK_QUESTION && p != g_dac_page && !p->draw && player_get_state() == PLAYER_PLAYING && g_cfg.retour)
+    if (p && p->kind != PK_QUESTION && p != g_dac_page && p->kind != PK_CUSTOM && player_get_state() == PLAYER_PLAYING && g_cfg.retour)
         go_np();
     console_nouveau();
 }

@@ -186,7 +186,8 @@ static int s_screen = 1;
 static uint32_t s_last_key_ms;
 
 void power_init(void) { s_last_key_ms = sim_now_ms(); power_brightness_changed(); }
-void power_activity(void) { s_last_key_ms = sim_now_ms(); }
+extern uint8_t g_seul;
+void power_activity(void) { s_last_key_ms = sim_now_ms(); g_seul = 0; }
 uint32_t power_key_idle_ms(void) { return sim_now_ms() - s_last_key_ms; }
 int power_screen_on(void) { return s_screen; }
 void power_usb_supply_off(int off) { }
@@ -435,6 +436,10 @@ static long s_rtc_off;
 
 int rtc_read(rtc_time_t *t)
 {
+    static int s_regle;                   /* HORLOGE=secondes depuis 1970 : l'heure du premier regard */
+
+    if (!s_regle && (s_regle = 1) && getenv("HORLOGE"))
+        s_rtc_off = atol(getenv("HORLOGE")) - (long)time(NULL);
     time_t now = time(NULL) + s_rtc_off;
     struct tm tm;
 

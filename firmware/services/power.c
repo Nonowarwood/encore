@@ -187,6 +187,9 @@ void power_init(void)
 
 void power_activity(void)
 {
+    extern uint8_t g_seul;               /* (ui/ecrans.h: the titles heard since somebody was there) */
+
+    g_seul = 0;
     s_key_ms = s_idle_ms = time_ms();
 }
 

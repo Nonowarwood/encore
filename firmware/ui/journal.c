@@ -465,13 +465,18 @@ OVL_TEXT(jrn) static void sans_tab(char *s)
             *s = ' ';
 }
 
-OVL_TEXT(jrn) static void note(void)
+OVL_TEXT(jrn) static void note(int seul)
 {
     char l[J_LIGNE], che[300], tit[96], art[64];
     fs_file_t *f;
     uint32_t s;
     int n;
 
+    if (seul > JOURNAL_SEUL) {                            /* (une nuit oubliee : elle fausserait tout le Bilan) */
+        if (seul == JOURNAL_SEUL + 1)
+            log_printf("journal: %d titres sans une touche, il attend la prochaine", JOURNAL_SEUL);
+        return;
+    }
     if (ap_lib_home(LH_CHEMIN_LU, sizeof che, che, 0, 0))
         che[0] = 0;
     snprintf(tit, sizeof tit, "%s", g_lect.titre);
@@ -548,7 +553,7 @@ OVL_TEXT(jrn) static void ouvre_journal(void)
         return;
     }
     nav_push(&pg_journal, 0);
-    if (J.nj && g_cfg.astuces < 2) {                      /* (deux fois seulement) */
+    if (J.nj && (g_cfg.astuces & 3u) < 2u) {                      /* (deux fois seulement) */
         g_cfg.astuces++;
         config_save_later();
         console_mot(MOT_MENU_KEY_EVERYTHING_AS_TEXT, TOAST_TEXT, 2600);
@@ -568,7 +573,7 @@ OVL_TEXT(jrn) int journal_op(int op, int i, void *a, void *b, void *c)
     case J_COUV:  j_couv(i, a, b); break;
     case J_SAUT:  return j_saut(i, *(int *)a, b, *(int *)c);
     case J_OUVRE: ouvre_journal(); break;
-    case J_NOTE:  note(); break;
+    case J_NOTE:  note(i); break;
     case R_COUNT: return r_count();
     case R_ACT:   r_act(*(int *)a); break;
     case R_ENTER: suit(); r_enter(); break;
@@ -586,43 +591,13 @@ OVL_TEXT(jrn) int journal_op(int op, int i, void *a, void *b, void *c)
     return 0;
 }
 
-/* ---- les deux ecrans, toujours en memoire ------------------------------------------------------ */
+/* ---- toujours en memoire (les deux ecrans : ui/lib_bilan.c) ------------------------------------- */
 
-static int jc(void) { return ap_journal(J_COUNT, 0, 0, 0, 0); }
-static void jr(int i, row_t *r) { ap_journal(J_ROW, i, r, 0, 0); }
-static void ja(int a, int i) { ap_journal(J_ACT, i, &a, 0, 0); }
-static void je(int first) { ap_journal(J_ENTER, 0, 0, 0, 0); }
-static void jv(int i, couv_t *c, char *l1, char *l2) { ap_journal(J_COUV, i, c, l1, 0); }
-static int js(int i, int sens, char *mot, int cap) { return ap_journal(J_SAUT, i, &sens, mot, &cap); }
-static int rc(void) { return ap_journal(R_COUNT, 0, 0, 0, 0); }
-static void ra(int a, int i) { ap_journal(R_ACT, i, &a, 0, 0); }
-static void re(int first) { ap_journal(R_ENTER, 0, 0, 0, 0); }
-static int rs(int i, int sens, char *mot, int cap) { return ap_journal(R_SAUT, i, &sens, mot, &cap); }
-static void rt(char *o, int cap) { ap_journal(R_TITRE, nav_cursor(), o, &cap, 0); }
-
-static void vide(const char **l1, const char **l2)
-{
-    *l1 = g_cfg.journal ? MOT_NOTHING_YET : MOT_JOURNAL_PAUSED;
-    *l2 = g_cfg.journal ? MOT_WHAT_YOU_PLAY_WILL_SHOW_UP : MOT_SETTINGS_THEN_SYSTEM;
-}
-
-static const keydef_t k_jrn[] = {
-    { KEY_SELECT, IG_TAP, A_OPEN }, { KEY_SELECT, IG_HOLD, A_OPEN_HOLD }, { KEY_MENU, IG_TAP, A_VUE },
-    { KEY_MENU, IG_HOLD, A_BACK }, { KEY_BACK, IG_TAP, A_BACK }, { KEY_BACK, IG_HOLD, A_HOME }, { 0 }
-};
-
-const page_t pg_journal = {
-    .name = "journal", .kind = PK_LIST, .icon = TU_JOURNAL, .live = 2, .keys = k_jrn, .title = MOT_JOURNAL,
-    .count = jc, .row = jr, .act = ja, .enter = je, .couv = jv, .saut = js, .vide = vide,
-};
-const page_t pg_releve = {
-    .name = "releve", .kind = PK_RELEVE, .icon = TU_JOURNAL, .keys = k_jrn, .title_fn = rt,
-    .count = rc, .act = ra, .enter = re, .saut = rs, .vide = vide,
-};
-
-void journal_ouvre(void) { ap_journal(J_OUVRE, 0, 0, 0, 0); }
+uint8_t g_seul;
 void journal_note(void)
 {
+    if (g_seul < 255)
+        g_seul++;
     if (g_cfg.journal)
-        ap_journal(J_NOTE, 0, 0, 0, 0);
+        ap_journal(J_NOTE, g_seul, 0, 0, 0);
 }

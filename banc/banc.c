@@ -320,7 +320,7 @@ static int module(const char *n, uint32_t dst, uint32_t max)
     fclose(h);
     if (w >= 0) {
         uint32_t id = mot(dst + 8);
-        static const char *const s[] = { "", ".ovl_usbdac", ".ovl_usbout", ".ovl_dev", ".ovl_fsw", ".ovl_lib", ".ovl_libtag", ".ovl_lwalk", ".ovl_lbuild", ".ovl_npx", ".ovl_viz", ".ovl_jrn", ".ovl_reg" };
+        static const char *const s[] = { "", ".ovl_usbdac", ".ovl_usbout", ".ovl_dev", ".ovl_fsw", ".ovl_lib", ".ovl_libtag", ".ovl_lwalk", ".ovl_lbuild", ".ovl_npx", ".ovl_viz", ".ovl_jrn", ".ovl_reg", ".ovl_cal", ".ovl_bil" };
         charge[w] = id < sizeof s / sizeof s[0] ? s[id] : "?";
         memset(couts + (fen[w].a - RAM) / 2, 0, (fen[w].b - fen[w].a) / 2);
         memset(qui + (fen[w].a - RAM) / 2, 0, fen[w].b - fen[w].a);
@@ -421,7 +421,7 @@ static void appel(uc_engine *u, uint64_t o, unsigned sz, uint64_t v, void *x)
             int16_t e = (int16_t)(9000 * exp(-9 * b) * sin(2 * M_PI * 90 * b) + 5000 * sin(2 * M_PI * 440 * s) + 4000 * exp(-25 * c) * ((rand() & 1023) / 512.0 - 1));
             memcpy(ram + m[1] - RAM + 2 * i, &e, 2); } break;
     case H_FAUTE: faute("exception, cadre", m[1]); fini = 1; uc_emu_stop(u); break;
-    case H_HEURE: { time_t n = time(NULL); struct tm *q = localtime(&n); uint8_t h[6] = { (uint8_t)(q->tm_year - 100), (uint8_t)(q->tm_mon + 1), (uint8_t)q->tm_mday, (uint8_t)q->tm_hour, (uint8_t)q->tm_min, (uint8_t)q->tm_sec }; memcpy(ram + m[1] - RAM, h, 6); break; }
+    case H_HEURE: { time_t n = getenv("HORLOGE") ? (time_t)atoll(getenv("HORLOGE")) + (time_t)(cycles / MHZ / 1000000) : time(NULL); struct tm *q = localtime(&n); uint8_t h[6] = { (uint8_t)(q->tm_year - 100), (uint8_t)(q->tm_mon + 1), (uint8_t)q->tm_mday, (uint8_t)q->tm_hour, (uint8_t)q->tm_min, (uint8_t)q->tm_sec }; memcpy(ram + m[1] - RAM, h, 6); break; }
     case H_PRETE: m[5] = (uint32_t)prete; break;
     case H_BALAIE: m[5] = ligne_lue ? (uint32_t)(cycles % ((uint64_t)BALAYAGE_US * MHZ) * 344 / MHZ / BALAYAGE_US) : (uint32_t)-1; cycles += 8 * MHZ; break;
     default: faute("appel inconnu", m[0]);
@@ -506,6 +506,7 @@ static void joue(void)
         else if (!strcmp(c, "sdin")) { if (disque[1] < 0) disque[1] = open(a, O_RDWR); }
         else if (!strcmp(c, "usbdisk")) usb = strdup(strstr(ligne, "usbdisk") + 8);
         else if (!strcmp(c, "cableout")) usb = NULL;
+        else if (!strcmp(c, "seul")) ram[adresse("g_seul") - RAM] = (uint8_t)atoi(a);
         else if (!strcmp(c, "jackout")) casque = 0;
         else if (!strcmp(c, "jackin")) casque = 1;
         else if (!strcmp(c, "mesure")) {

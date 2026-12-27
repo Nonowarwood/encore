@@ -8,7 +8,7 @@ Lis tout avant de commencer. Il faut environ un quart d'heure. Une installation 
 ## Avant de commencer
 
 1. **Vérifie ton modèle.** Branche l'appareil à un ordinateur et regarde la taille de sa propre mémoire : environ 512 Mo,
-   ou environ 8 Go. ENcore 1.1 est pour le modèle 512 Mo : personne ne l'a encore essayé sur un 8 Go.
+   ou environ 8 Go. ENcore 1.2 est pour le modèle 512 Mo : personne ne l'a encore essayé sur un 8 Go.
 2. **Vérifie ta version**, dans les réglages. ENcore n'a été installé que par-dessus des versions officielles plus
    anciennes que la 5.0.0. Un utilisateur signale que la 5.0.0 refuse les autres firmwares ; un autre y est arrivé en
    formatant d'abord la mémoire de l'appareil. Personne ne nous a parlé de la 5.1.0.

@@ -11,8 +11,10 @@
 #include <string.h>
 
 #include "nav.h"
+#include "comptes.h"
 #include "console.h"
 #include "ecrans.h"
+#include "journal.h"
 #include "lib_ui.h"
 #include "langue.h"
 #include "pochettes.h"
@@ -23,6 +25,7 @@
 #include "services/dirlist.h"
 #include "services/lib_int.h"
 #include "services/lib_m3u.h"
+#include "services/ovl.h"
 #include "services/queue.h"
 #include "services/config.h"
 
@@ -34,22 +37,26 @@ int player_open_list(int n, int start, int (*get)(int i, fs_ref_t *r, int *kind)
 /* ---- le contexte, par niveau ---- */
 
 enum { V_ETAGERE, V_SONGS, V_ARTISTS, V_GENRES, V_ALBUM, V_ARTIST, V_GENRE, V_ASONGS, V_LISTS, V_LIST,
-       V_OPTS, V_PICK, V_TEXT, V_ASK };
+       V_OPTS, V_PICK, V_TEXT, V_ASK, V_AUTO };
 
 typedef struct {
     uint8_t kind, vol, sec, list;    /* V_*, the index's volume, its section, the list (V_LIST) */
     uint32_t first, n;               /* the range of sec this page shows */
-    uint32_t a_first, d;             /* an artist's tracks (its "All songs"), for V_ARTIST; an album's seconds */
+    uint32_t a_first, d;             /* an artist's tracks (its "All songs"), for V_ARTIST; an album's seconds;
+                                      * V_AUTO: g_cal.fois when first and n were read */
     int32_t cur;                     /* its cursor (kept by tick: its options read it) */
     char name[32];                   /* its title */
+    uint16_t gen;                    /* g_lib.changed when it opened: its rows are that index's */
 } ctx_t;
 
 #define NCTX 16                      /* nav.c NAV_MAX */
 static ctx_t s_ctx[NCTX];
 static uint8_t s_rbuf[600];          /* one row being read */
 static int s_vol;                    /* the volume the library shows */
-static uint32_t s_changed;           /* g_lib.changed when the pages were last read */
+static uint32_t s_changed;           /* g_lib.changed when the shelf was last read */
 static int16_t s_nfav = -1;          /* combien de favoris ; -1 : a recompter */
+
+int lib_ui_vol(void) { return s_vol; }
 
 static ctx_t *C(void) { int d = nav_depth(); return &s_ctx[d > 0 && d <= NCTX ? d - 1 : 0]; }
 static ctx_t *below(void) { int d = nav_depth(); return &s_ctx[d > 1 && d <= NCTX ? d - 2 : 0]; }
@@ -71,6 +78,7 @@ static ctx_t *ctx_new(int kind, int vol, int sec, uint32_t first, uint32_t n, co
     c->sec = (uint8_t)sec;
     c->first = first;
     c->n = n;
+    c->gen = (uint16_t)g_lib.changed;
     snprintf(c->name, sizeof c->name, "%s", name ? name : "");
     return c;
 }
@@ -178,17 +186,42 @@ int lib_ref_path(const fs_ref_t *r, char *out, int n)
 /* ---- playing ---- */
 
 static struct {
-    uint8_t vol, sec, list, from_list, mode;  /* mode: P_RANGE, P_SHUFFLE, P_GENRE */
+    uint8_t vol, sec, list, from_list, mode;  /* mode: P_RANGE, P_SHUFFLE, P_GENRE, P_AUTO (list: auto_lit's file) */
     uint32_t first, n, start;        /* rows [first, first + n) of sec, from row `start` */
     uint32_t lim;                    /* i below it (get_row, get_entry) is the list's: the queue goes
                                       * on past its first n (lib_ui_more) */
     uint32_t off, stride, total;     /* P_SHUFFLE: row i = (off + i x stride) mod total */
-    uint32_t ga, gn, gk, gj, gfirst, gcount;  /* P_GENRE: albums [ga, ga + gn) of sec (GENALB, YEARALB) */
+    uint32_t ga, gn, gk, gj, gfirst, gcount;  /* P_GENRE: albums [ga, ga + gn) of sec (GENALB, YEARALB);
+                                      * P_AUTO, gn: g_cal.fois then */
 } P;
-enum { P_RANGE, P_SHUFFLE, P_GENRE };
+enum { P_RANGE, P_AUTO, P_SHUFFLE, P_GENRE };
 static m3u_ent_t s_e;                /* one entry being read (never two at once) */
 static char s_src[160];              /* the start track's folder (the resume record) */
 static int s_missing;
+
+/* Le titre k d'un des fichiers de comptes.h (1 : RECAP, 2 : LISTS), quatre octets : son rang (ALBTRK), une valeur. -1 : illisible. */
+static int auto_lit(int f, uint32_t k, uint16_t *val)
+{
+    static uint16_t b[32][2];
+    static uint32_t quoi;            /* ce qu'il y a dedans ; 0 : rien */
+    uint32_t veut = (uint32_t)f << 30 | (g_cal.fois[f - 1] & 0x3FFFu) << 16 | k >> 5;
+
+    if (veut != quoi) {
+        fs_file_t *h = fs_open_read(f == 1 ? RECAP_FICHIER : LISTES_FICHIER);
+
+        quoi = 0;
+        if (!h)
+            return -1;
+        if (fs_seek(h, (long)(k >> 5 << 7)) >= 0 && fs_read(h, b, sizeof b) > 0)
+            quoi = veut;
+        fs_close(h);
+        if (!quoi)
+            return -1;
+    }
+    if (val)
+        *val = b[k & 31u][1];
+    return b[k & 31u][0];
+}
 
 static int get_row(int i, fs_ref_t *r, int *kind)
 {
@@ -196,7 +229,13 @@ static int get_row(int i, fs_ref_t *r, int *kind)
     uint32_t k = P.first + (uint32_t)i;
     int sec = P.sec;
 
-    if (P.mode == P_SHUFFLE) {
+    if (P.mode == P_AUTO) {
+        int g = P.gn == g_cal.fois[P.list - 1] ? auto_lit(P.list, k, 0) : -1;
+
+        if (g < 0)                       /* (refaite entre-temps : la suite n'est plus celle-la) */
+            return -1;
+        k = (uint32_t)g;
+    } else if (P.mode == P_SHUFFLE) {
         k = (uint32_t)((P.off + (uint64_t)i * P.stride) % P.total);
         sec = LS_ALBTRK;
     } else if (P.mode == P_GENRE) {      /* (asked for in order: 0, 1, 2 ...) */
@@ -248,7 +287,7 @@ static int start_play(void)
             nav_toast(0, TOAST_WARN, s_missing > 1 ? MOT_SONGS_NOT_FOUND : MOT_ONE_SONG_NOT_FOUND, s_missing);
         return rc;
     }
-    if (P.mode == P_RANGE && get_row((int)P.start, &r, &kind) == 0 && lib_ref_path(&r, s_src, sizeof s_src) == 0 &&
+    if (P.mode <= P_AUTO && get_row((int)P.start, &r, &kind) == 0 && lib_ref_path(&r, s_src, sizeof s_src) == 0 &&
         (s = strrchr(s_src, '/')) != 0)
         *s = 0;
     P.gk = P.gj = P.gcount = 0;
@@ -291,12 +330,43 @@ int lib_ui_more(void)
     return 1;
 }
 
+/* P: n rows from `first`, starting at the at-th: Q_MAX of them around it; all: with those that follow (P.lim). */
+static void autour(uint32_t first, uint32_t n, uint32_t at, uint32_t all)
+{
+    uint32_t lo = 0;
+
+    if (n > Q_MAX) {
+        lo = at > 50u ? at - 50u : 0u;
+        if (lo + Q_MAX > n)
+            lo = n - Q_MAX;
+        n = Q_MAX;
+    }
+    memset(&P, 0, sizeof P);
+    P.first = first + lo;
+    P.n = n;
+    P.lim = all - lo;
+    P.start = at - lo;
+}
+
+void play_auto(int f, uint32_t first, uint32_t n, uint32_t at, const char *name)
+{
+    if (!n)
+        return;
+    autour(first, n, at, n);
+    P.mode = P_AUTO;
+    P.vol = (uint8_t)s_vol;
+    P.sec = LS_ALBTRK;
+    P.list = (uint8_t)f;
+    P.gn = g_cal.fois[f - 1];
+    play_go(name);
+}
+
 /* Play rows [first, first + n) of sec from row `at` (Q_MAX of them around it). */
 static uint8_t s_suite;              /* un album : ensuite, celui d'apres sur l'etagere (pour le prochain play_range) */
 
 static void play_range(int vol, int sec, uint32_t first, uint32_t n, uint32_t at, const char *name)
 {
-    uint32_t lo = 0, all = n;
+    uint32_t all = n;
 
     if (s_suite && !s_qadd && g_cfg.suite && idx_rows(vol, sec) > first + n)
         all = idx_rows(vol, sec) - first;
@@ -304,43 +374,23 @@ static void play_range(int vol, int sec, uint32_t first, uint32_t n, uint32_t at
 
     if (!n)
         return;
-    if (n > Q_MAX) {
-        lo = at - first > 50u ? at - first - 50u : 0u;
-        if (lo + Q_MAX > n)
-            lo = n - Q_MAX;
-        n = Q_MAX;
-    }
-    memset(&P, 0, sizeof P);
+    autour(first, n, at - first, all);
     P.vol = (uint8_t)vol;
     P.sec = (uint8_t)sec;
-    P.first = first + lo;
-    P.n = n;
-    P.lim = all - lo;
-    P.start = at - first - lo;
     play_go(name);
 }
 
 static void play_list(int k, int at, const char *name)
 {
-    int n = m3u_open(k), lo = 0, all = n;
+    int n = m3u_open(k);
 
     if (n <= 0) {
         nav_toast(0, TOAST_TEXT, MOT_THIS_PLAYLIST_IS_EMPTY);
         return;
     }
-    if (n > Q_MAX) {
-        lo = at > 50 ? at - 50 : 0;
-        if (lo + Q_MAX > n)
-            lo = n - Q_MAX;
-        n = Q_MAX;
-    }
-    memset(&P, 0, sizeof P);
+    autour(0, (uint32_t)n, (uint32_t)at, (uint32_t)n);
     P.from_list = 1;
     P.list = (uint8_t)k;
-    P.first = (uint32_t)lo;
-    P.n = (uint32_t)n;
-    P.lim = (uint32_t)(all - lo);
-    P.start = (uint32_t)(at - lo);
     play_go(name);
 }
 
@@ -506,7 +556,9 @@ static int view_rd(ctx_t *c, int i, lib_row_t *r, int *sec)
             return -1;
         k--;
     }
-    return rd(c->vol, *sec, k, r) ? -2 : 0;
+    if (c->kind == V_AUTO && (i = auto_lit(2, k, 0)) < 0)
+        return -2;
+    return rd(c->vol, *sec, c->kind == V_AUTO ? (uint32_t)i : k, r) ? -2 : 0;
 }
 
 static int est_album(int sec) { return sec == LS_ALBUMS || sec == LS_ARTALB || sec == LS_GENALB || sec == LS_YEARALB; }
@@ -535,9 +587,9 @@ static void view_row(int i, row_t *r)
         return;
     if (sec == LS_ALBTRK || sec == LS_SONGS) {
         put(r->text, sizeof r->text, x.s1, "?");
-        if (c->kind == V_ALBUM) {
+        if (c->kind == V_ALBUM || (c->kind == V_AUTO && i < 999)) {
             r->flags = R_NUM;
-            r->num = x.trk ? x.trk : (uint16_t)(i + 1);
+            r->num = c->kind == V_ALBUM && x.trk ? x.trk : (uint16_t)(i + 1);
         }
         if (playing(&x.ref))
             r->flags |= R_PLAYING;
@@ -597,6 +649,12 @@ static void view_couv(int i, couv_t *o, char *l1, char *l2)
             snprintf(l2, LEGENDE, "%u" DOT "%s", x.year, d);
         else
             snprintf(l2, LEGENDE, "%s", d);
+        if (c->kind == V_AUTO) {         /* "12 ecoutes", "ajoute le 24 dec.", "il y a 3 mois" */
+            uint16_t val;
+
+            if (auto_lit(2, c->first + (uint32_t)i, &val) >= 0)
+                bil(BIL_LEGENDE, c->list, l2, val);
+        }
         break;
     case LS_ARTISTS:
         couv_piste(c->vol, x.a, o);
@@ -620,13 +678,17 @@ static void view_couv(int i, couv_t *o, char *l1, char *l2)
     }
 }
 
+/* Les listes automatiques, dans l'ordre de L_* (comptes.h). */
+static const uint8_t k_auto_t[L_N] = { TU_ETOILE, TU_MAJ, TU_HORLOGE, TU_CASQUE };
+static const char *const k_auto[L_N] = { MOT_MOST_PLAYED, MOT_RECENTLY_ADDED, MOT_MISSED, MOT_NEVER_PLAYED };
+
 static void view_title(char *o, int cap)
 {
     static const uint8_t t[] = { [V_SONGS] = TU_TITRES, [V_ARTISTS] = TU_ARTISTES, [V_GENRES] = TU_GENRES, [V_ALBUM] = TU_ALBUMS,
                                  [V_ARTIST] = TU_ARTISTES, [V_GENRE] = TU_GENRES, [V_ASONGS] = TU_ARTISTES, [V_LIST] = TU_LISTES };
     const ctx_t *c = C();
 
-    g_tuile = c->kind == V_LIST && !c->list ? TU_FAVORIS : (c->kind == V_GENRES && c->sec == LS_YEARS) ||
+    g_tuile = c->kind == V_AUTO ? k_auto_t[c->list] : c->kind == V_LIST && !c->list ? TU_FAVORIS : (c->kind == V_GENRES && c->sec == LS_YEARS) ||
               (c->kind == V_GENRE && c->sec == LS_YEARALB) ? TU_ANNEES : c->kind < sizeof t ? t[c->kind] : TU_ALBUMS;
     snprintf(o, (unsigned)cap, "%s", c->name);
 }
@@ -745,7 +807,11 @@ static void open_row(ctx_t *c, int i, int hold)
 
             if (!lib_ref_path(&x.ref, p, sizeof p))
                 fav_bascule(p, x.s1, x.s2, x.dur ? x.dur : -1);
-        } else if (!deja(&x.ref)) {
+        } else if (deja(&x.ref)) {
+            break;
+        } else if (c->kind == V_AUTO) {
+            play_auto(2, c->first, c->n, (uint32_t)i, nm);
+        } else {
             s_suite = c->kind == V_ALBUM;
             play_range(c->vol, sec, c->first, c->n, c->first + (uint32_t)i, nm);
         }
@@ -788,13 +854,25 @@ static void view_act(int a, int i)
         open_row(C(), i, a == A_OPEN_HOLD);
 }
 
+/* La place d'une liste automatique dans le fichier : les jamais ecoutes d'abord, puis les autres dans l'ordre. */
+static void auto_ctx(ctx_t *c)
+{
+    c->first = 0;
+    for (int l = c->list == L_JAMAIS ? L_N : -1; l < (int)c->list; l++)
+        c->first += g_cal.nl[l < 0 ? L_JAMAIS : l];
+    c->n = g_cal.nl[c->list];
+    c->d = g_cal.fois[1];
+}
+
 static void view_tick(void)
 {
     ctx_t *c = C();
 
     c->cur = nav_cursor();
-    if (g_lib.changed != s_changed && c->kind != V_LIST)
+    if (c->gen != (uint16_t)g_lib.changed && c->kind != V_LIST)
         nav_home();                      /* (un nouvel index sous la page) */
+    else if (c->kind == V_AUTO && c->d != g_cal.fois[1])
+        auto_ctx(c), list_reload();      /* (refaite, d'un autre niveau) */
 }
 
 static void view_enter(int first)
@@ -909,11 +987,27 @@ const page_t pg_lview = {
 
 /* ---- les listes de lecture ---- */
 
-static int lists_count(void) { return g_nlists; }    /* "Nouvelle liste", puis g_lists[1..] */
+#define AUTOS (L_N + 2)              /* "Automatiques", elles, "Les tiennes" ; puis "Nouvelle liste", puis g_lists[1..] */
+
+static struct { int8_t l; uint16_t fois; couv_t c[4]; } M = { .l = -1 };   /* les quatre pochettes de la liste choisie */
+
+static int lists_count(void) { return AUTOS + g_nlists - !g_nlists; }
 
 static void lists_row(int i, row_t *r)
 {
     r->id = (uint16_t)i;
+    if (i == 0 || i == AUTOS - 1) {
+        r->flags = R_JOUR;
+        snprintf(r->text, sizeof r->text, "%s", i ? MOT_YOURS : MOT_AUTOMATIC);
+        return;
+    }
+    if (i < AUTOS) {
+        r->icon = k_auto_t[i - 1];
+        r->flags = g_cal.bon & 2 && !g_cal.nl[i - 1] ? R_OFF : R_CHEV;
+        snprintf(r->text, sizeof r->text, "%s", k_auto[i - 1]);
+        return;
+    }
+    i -= AUTOS;
     if (i == 0) {
         r->icon = TU_AJOUTER;
         snprintf(r->text, sizeof r->text, MOT_NEW_PLAYLIST);
@@ -942,9 +1036,37 @@ static int cree(const char *nom)
     return k;
 }
 
+/* Combien de titres dans une liste automatique, une fois comptee sur la musique d'aujourd'hui. */
+static uint32_t auto_n(int l) { return g_cal.bon & 2 && g_cal.gen == g_lib.changed ? g_cal.nl[l] : 0u; }
+
+/* Une liste automatique : l'ouvrir, ou la jouer. */
+static void auto_ouvre(int l, int joue)
+{
+    ctx_t *c;
+
+    if (!auto_n(l)) {
+        s_qadd = 0;
+        nav_toast(0, TOAST_TEXT, g_cal.quoi != 2 ? MOT_NOTHING_YET : comptes_veut() ? MOT_COUNTING_YOUR_PLAYS :
+                  lib_busy(0, 0) ? MOT_STILL_SORTING_YOUR_MUSIC : MOT_NO_MUSIC);
+        return;
+    }
+    c = ctx_new(V_AUTO, s_vol, LS_ALBTRK, 0, 0, k_auto[l]);
+    c->list = (uint8_t)l;
+    auto_ctx(c);
+    if (joue)
+        play_auto(2, c->first, c->n, 0, k_auto[l]);
+    else
+        nav_push(&pg_lview, V_AUTO);
+}
+
 static void lists_act(int a, int i)
 {
-    if (i >= g_nlists)
+    if (i > 0 && i <= L_N) {
+        auto_ouvre(i - 1, a == A_OPEN_HOLD);
+        return;
+    }
+    i -= AUTOS;
+    if (i < 0 || i >= g_nlists)
         return;
     if (i == 0) {                        /* une nouvelle : elle a un nom tout de suite, Renommer le change */
         int k;
@@ -952,7 +1074,7 @@ static void lists_act(int a, int i)
         if (a != A_OPEN || (k = cree(0)) < 0)
             return;
         list_reload();
-        nav_set_cursor(k);
+        nav_set_cursor(AUTOS + k);
         nav_toast(0, TOAST_TEXT, MOT_CREATED, g_lists[k].name);
         return;
     }
@@ -962,17 +1084,74 @@ static void lists_act(int a, int i)
         list_open(i);
 }
 
-static void lists_tick(void) { C()->cur = nav_cursor(); }
+/* A droite : quatre pochettes d'une liste automatique ; d'une des siennes, celle du premier titre. */
+static void lists_couv(int i, couv_t *o, char *l1, char *l2)
+{
+    static const char *const dit[L_N] = { MOT_IN_THIRTY_DAYS, MOT_THE_NEWEST, MOT_YOU_LOVED_THEM, MOT_TO_DISCOVER };
+    int l = i - 1;
+
+    M.l = -1;
+    if (l >= 0 && l < L_N) {
+        fs_file_t *f;
+        uint32_t ou = 0;
+
+        if (!(g_cal.bon & 2))
+            return;
+        nombre_dit(l1, LEGENDE, g_cal.nl[l], MOT_N_SONG, MOT_N_SONGS);
+        snprintf(l2, LEGENDE, "%s", dit[l]);
+        if (!g_cal.nl[l] || !(f = fs_open_read(LISTES_FICHIER)))
+            return;
+        for (int k = 0; k < L_N; k++)
+            ou += g_cal.nl[k] * 4u;
+        if (fs_seek(f, (long)(ou + (uint32_t)l * sizeof M.c)) >= 0 && fs_read(f, M.c, sizeof M.c) == (long)sizeof M.c)
+            M.l = (int8_t)l;
+        fs_close(f);
+    } else if (i > AUTOS && i - AUTOS < g_nlists) {
+        fs_ref_t f;
+        int n = m3u_open(i - AUTOS);
+
+        nombre_dit(l1, LEGENDE, n > 0 ? (unsigned)n : 0u, MOT_N_SONG, MOT_N_SONGS);
+        if (n > 0 && !m3u_entry(0, &s_e) && !lib_path_ref(s_e.path, &f))
+            pochette(&f, o);
+    }
+}
+
+static void lists_draw(void)
+{
+    if (M.l < 0) {
+        if (g_trace->couv.f.size)
+            d_image(&g_trace->couv, 208, 28, 104, 13, 32);
+        return;
+    }
+    d_rond(208, 28, 104, 104, 13, HEX(0x0b0b0b), 32);
+    for (int k = 0; k < 4; k++)
+        d_image(&M.c[k], 208 + (k & 1) * 53, 28 + (k >> 1) * 53, 51, 9, 32);
+}
+
+static void lists_tick(void)
+{
+    C()->cur = nav_cursor() - AUTOS;
+    if (g_cal.quoi != 2 && g_cal.gen != g_lib.changed)
+        comptes_demande(2, 0);           /* (un nouvel index sous la page : leurs rangs etaient ceux de l'ancien) */
+    if (M.fois != g_cal.fois[1]) {       /* (les comptes sont faits) */
+        M.fois = g_cal.fois[1];
+        g_vue->couv_i = -1;
+        console_change();
+    }
+}
+
 static void lists_enter(int first)
 {
     if (!first)
         m3u_lists();
+    if (first ? !comptes_bons(2) : !(g_cal.bon & 2))
+        comptes_demande(2, 0);
 }
 
 const page_t pg_llists = {
     .name = "listes", .kind = PK_LIST, .icon = TU_LISTES, .keys = k_list, .title = MOT_PLAYLISTS,
     .count = lists_count, .row = lists_row, .act = lists_act, .enter = lists_enter, .tick = lists_tick,
-    .options = &pg_lopts,
+    .options = &pg_lopts, .live = 2, .couv = lists_couv, .draw = lists_draw,
 };
 
 /* ---- what an add or an option is about ---- */
@@ -1012,9 +1191,10 @@ static int subject(void)
     memset(&B, 0, sizeof B);
     s_osec = -1;
     if (b->kind == V_LISTS) {
-        if (i <= 0 || i >= g_nlists)
+        rc = i + AUTOS - 1;              /* (une automatique) */
+        if (rc >= 0 && rc < L_N ? !auto_n(rc) : i <= 0 || i >= g_nlists)
             return 0;
-        snprintf(B.name, sizeof B.name, "%s", g_lists[i].name);
+        snprintf(B.name, sizeof B.name, "%s", i < 0 ? k_auto[rc] : g_lists[i].name);
         return 1;
     }
     if (b->kind == V_LIST) {
@@ -1072,7 +1252,7 @@ static void opt_build(void)
         s_oids[s_on++] = O_SHUF;
         s_oids[s_on++] = O_NEXT;
         s_oids[s_on++] = O_QADD;
-        if (lists) {
+        if (lists && b->cur > 0) {
             s_oids[s_on++] = O_RENAME;
             s_oids[s_on++] = O_DELETE;
         }
@@ -1179,7 +1359,9 @@ static void opt_act(int a, int i)
             config_save_later();
         }
         nav_pop();
-        if (b->kind == V_LISTS)
+        if (b->kind == V_LISTS && b->cur < 0)
+            auto_ouvre((int)b->cur + AUTOS - 1, 1);
+        else if (b->kind == V_LISTS)
             play_list(b->cur, 0, g_lists[b->cur].name);
         else if (s_osec == LS_GENRES || s_osec == LS_YEARS)   /* (the albums: the section before) */
             play_rows(b->vol, s_osec - 1, s_orow.c, (int)s_orow.d, B.name);
@@ -1275,20 +1457,20 @@ const page_t pg_lpick = {
     .count = pick_count, .row = pick_row, .act = pick_act, .enter = pick_enter,
 };
 
-/* ---- renommer : une roue de lettres ---- */
+/* ---- renommer : une roue de lettres (dans le module des cartes : comptes.h bil) ---- */
 
-static const char k_chars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'&!?.,()#+";
+static const char k_chars[] OVL_RODATA(bil) = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'&!?.,()#+";
 #define NCHARS ((int)sizeof k_chars - 1)
 static struct { char s[32]; int ch, lower; } X;
 
-static char lettre(int k)
+OVL_TEXT(bil) static char lettre(int k)
 {
     char c = k_chars[((X.ch + k) % NCHARS + NCHARS) % NCHARS];
 
     return X.lower && c >= 'A' && c <= 'Z' ? (char)(c + 32) : c;
 }
 
-static void txt_draw(void)
+OVL_TEXT(bil) static void txt_draw(void)
 {
     int l = largeur(&P_s20, X.s, -1), x = l > 280 ? 290 - l : 160 - l / 2;
 
@@ -1309,7 +1491,7 @@ static void txt_draw(void)
     d_texte(&P_f12, 160, 162, MOT_MENU_DONE_HOLD_PLAY_AA, SOMBRE, 300, 1, 32);
 }
 
-static void txt_act(int a, int i)
+OVL_TEXT(bil) static void txt_act(int a)
 {
     int n = (int)strlen(X.s);
 
@@ -1371,18 +1553,26 @@ static void txt_act(int a, int i)
     console_change();
 }
 
-static void txt_enter(int first)
+OVL_TEXT(bil) void lib_ui_txt(int quoi, int a)
 {
-    if (first) {
+    if (quoi == BIL_TXT_DRAW) {
+        txt_draw();
+    } else if (quoi == BIL_TXT_ACT) {
+        txt_act(a);
+    } else if (a) {
         snprintf(X.s, sizeof X.s, "%s", C()->name);
         X.ch = 1;
         X.lower = X.s[0] != 0;
     }
 }
 
+static void t_draw(void) { bil(BIL_TXT_DRAW, 0, 0, 0); }
+static void t_act(int a, int i) { bil(BIL_TXT_ACT, 0, 0, a); }
+static void t_enter(int first) { bil(BIL_TXT_ENTER, 0, 0, first); }
+
 const page_t pg_ltext = {
     .name = "renommer", .kind = PK_CUSTOM, .icon = TU_CRAYON, .keys = k_txt, .title = MOT_RENAME_THE_PLAYLIST,
-    .act = txt_act, .enter = txt_enter, .draw = txt_draw,
+    .act = t_act, .enter = t_enter, .draw = t_draw,
 };
 
 /* ---- supprimer ? ---- */
@@ -1576,6 +1766,10 @@ static void compte(int quoi, char *o, int cap)
     int ok = g_lib_view[s_vol].ok, bv, pct;
     unsigned n = 0;
 
+    if (quoi == LIBV_JOURNAL || (ok && quoi == LIBV_HASARD)) {
+        snprintf(o, (unsigned)cap, "%s", quoi == LIBV_HASARD ? MOT_YOUR_WHOLE_LIBRARY_SHUFFLED : MOT_EVERYTHING_YOUVE_PLAYED);
+        return;
+    }
     if (quoi != LIBV_FAVORIS && quoi != LIBV_LISTES && !ok) {
         snprintf(o, (unsigned)cap, lib_busy(&bv, &pct) ? MOT_SORTING_PERCENT : MOT_NO_MUSIC, pct);
         return;
@@ -1589,9 +1783,10 @@ static void compte(int quoi, char *o, int cap)
     case LIBV_LISTES:
         if (!g_nlists)
             m3u_lists();
-        n = g_nlists > 0 ? (unsigned)g_nlists - 1u : 0u;
+        n = (g_nlists > 0 ? (unsigned)g_nlists - 1u : 0u) + (ok ? L_N : 0u);
         n ? nombre_dit(o, cap, n, MOT_N_PLAYLIST, MOT_N_PLAYLISTS) : (void)snprintf(o, (unsigned)cap, "%s", MOT_NO_LISTS_YET);
         break;
+    case LIBV_BILAN: bilan_dit(o, cap); break;
     case LIBV_FAVORIS:
         if (s_nfav < 0) {
             m3u_lists();
@@ -1605,6 +1800,10 @@ static void compte(int quoi, char *o, int cap)
 
 static void ouvre(int quoi)
 {
+    if (quoi == LIBV_JOURNAL) {
+        ap_journal(J_OUVRE, 0, 0, 0, 0);
+        return;
+    }
     if (quoi != LIBV_FAVORIS && quoi != LIBV_LISTES && !(g_lib_view[s_vol].ok && g_lib_view[s_vol].tr.ntracks)) {
         nav_toast(0, TOAST_WARN, lib_busy(0, 0) ? MOT_STILL_SORTING_YOUR_MUSIC : MOT_NO_MUSIC);
         return;
@@ -1617,6 +1816,7 @@ static void ouvre(int quoi)
     case LIBV_FAVORIS:  m3u_lists(); list_open(0); break;
     case LIBV_LISTES:   m3u_lists(); push(&pg_llists, V_LISTS, s_vol, 0, 0, 0, ""); break;
     case LIBV_HASARD:   play_rows(s_vol, 0, 0, -1, MOT_SHUFFLE); break;
+    case LIBV_BILAN:    nav_push(&pg_bilan, 0); break;
     }
 }
 
@@ -1687,6 +1887,7 @@ int lib_ui_home(int op, int i, void *a, void *b, void *c)
     case LH_CHEMIN_LU: {
         static m3u_ent_t e;
 
+        comptes_ferme();                 /* (c'est pour ecrire dans le journal, qu'ils sont peut-etre en train de lire) */
         if (np_entry(&e))
             return -1;
         snprintf(a, (unsigned)i, "%s", e.path);

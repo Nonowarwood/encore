@@ -19,7 +19,7 @@ you play. No account, no app, no price.
 
 Plug the player into a computer. The size of its own drive, not the microSD card's, tells you which model it is.
 
-- **About 512 MB:** [ENcore 1.1](https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.1-512MB.zip). One ZIP for every language,
+- **About 512 MB:** [ENcore 1.2](https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.2-512MB.zip). One ZIP for every language,
   with the firmware, ENcore Studio and the guide. Then follow [INSTALL.md](INSTALL.md) ([en français](INSTALLATION.md)).
 - **About 8 GB:** not yet. It can be built for that model, but nobody has tried it on one. GILB is made on it.
 
@@ -53,6 +53,19 @@ with the same name next to it.
 <img src="images/journal.png" width="400" alt="The journal: a day's songs, with the time each one was played">
 </p>
 
+**Recap.** Six cards made from that journal: your month, your top artist, songs and albums, the song you played over and
+over, and your busiest hour. Press ▶ on a card and it plays. Menu changes the period: this month, last month, this year
+or everything. If 40 songs go by and nobody has touched a key, the journal waits for the next one, so a player left on
+all night doesn't count.
+
+**Playlists that fill themselves.** Most played, recently added, not heard for a while, and never played. They're under
+Browse, Playlists, above your own.
+
+<p>
+<img src="images/recap.png" width="400" alt="Recap: the month's top artist with their cover, and the next two">
+<img src="images/lists.png" width="400" alt="The playlists: four that fill themselves, with the covers of the chosen one">
+</p>
+
 **Your language, and your music's.** The menus start in English. You can switch them to French, Spanish, Korean or
 Japanese on the player: Settings, Language. Titles, artists and lyrics can be in any of the Latin alphabets, Korean,
 Japanese, Chinese, Greek, Cyrillic, Thai or Vietnamese, with nothing to add. Arabic, Hebrew and the Indian scripts aren't
@@ -79,7 +92,7 @@ needs one setting changed first, and the page shows you how); other browsers giv
 | | |
 |---|---|
 | Every screen, in the five languages | in the simulator, and on an emulator of the player's processor |
-| ENcore on a 512 MB player | on one, since December 26, 2026 (1.1 since December 27) |
+| ENcore on a 512 MB player | on one, since December 26, 2026 (1.2 since December 27) |
 | The Spanish, Korean and Japanese words | **not read by a native speaker yet.** Corrections are welcome, in an issue |
 | ENcore on an 8 GB player | **never.** GILB, underneath, is made on that model |
 | Installing it over official firmware 5.0.0 or newer | **never.** One user reports that 5.0.0 refuses other firmwares |
@@ -110,7 +123,7 @@ too long.
 ENcore is the visible part of a lot of work by other people.
 
 - **[GILB](https://github.com/AlanRSV/GILB)** by AlanRSV: the firmware ENcore is a modified version of. It was forked
-  from commit `15d3fe5` (December 10, 2026) and changed in December 2026: a new interface, the journal, wallpapers, the
+  from commit `15d3fe5` (December 10, 2026) and changed in December 2026: a new interface, the journal, Recap, wallpapers, the
   Studio, the menus' five languages, the other alphabets, fixes for the microSD card and the USB DAC. Playback, storage,
   Bluetooth and USB are GILB's.
 - **ReChord**, which GILB is a fork of, by [dragarok](https://github.com/dragarok/ReChord) and

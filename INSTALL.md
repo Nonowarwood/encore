@@ -8,7 +8,7 @@ a black screen, and nobody but you is responsible for yours.
 ## Before you start
 
 1. **Check your model.** Plug the player into a computer and look at the size of its own drive: about 512 MB, or about
-   8 GB. ENcore 1.1 is for the 512 MB model: nobody has tried it on an 8 GB one yet.
+   8 GB. ENcore 1.2 is for the 512 MB model: nobody has tried it on an 8 GB one yet.
 2. **Check your version**, in the player's settings. ENcore has only been installed over official versions older than
    5.0.0. One user reports that 5.0.0 refuses other firmwares; another got through by formatting the player's memory
    first. Nobody has told us about 5.1.0.

@@ -66,7 +66,7 @@ typedef struct {
     uint8_t retour;              /* retour=on|off : l'ecran de lecture revient apres 20 s sans toucher */
     uint8_t journal;             /* journal=on|off : les ecoutes sont notees (ui/journal.c) */
     uint8_t releve;              /* releve=on|off : le journal s'ouvre en texte */
-    uint8_t astuces;             /* astuces=0..2 : combien de fois l'astuce du journal a ete montree */
+    uint8_t astuces;             /* astuces= : combien de fois l'astuce du journal a ete montree (0..2), plus quatre fois celle du Bilan */
     char fond[32];               /* fond=<nom> : l'image derriere tout, CONSOLE/FONDS/<nom>.fnd ; vide : les barres */
     uint8_t demarrage;           /* demarrage=on|off : le logo s'anime a l'allumage (ui/demarrage.c) */
     uint8_t suite;               /* suite=on|off : a la fin d'un album, celui d'apres sur l'etagere */

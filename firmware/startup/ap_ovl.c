@@ -35,6 +35,7 @@
 #include "ui/np_extra.h"
 #include "ui/ecrans.h"
 #include "ui/journal.h"
+#include "ui/comptes.h"
 #include "ui/langue.h"
 #include "ui/lib_ui.h"
 #include "ui/reglages.h"
@@ -76,6 +77,8 @@ const ovl_desc_t ovl_desc[OVL_COUNT] = {
     [OVL_VIZ]    = { "ov_viz", MOT_TOOLS, NULL, 0 },
     [OVL_JRN]    = { "ov_jrn", MOT_JOURNAL, NULL, 3 },
     [OVL_REG]    = { "ov_reg", MOT_SETTINGS, NULL, 3 },
+    [OVL_CAL]    = { "ov_cal", MOT_RECAP, NULL, 3 },
+    [OVL_BIL]    = { "ov_bil", MOT_RECAP, NULL, 3 },
 };
 
 /* The USB interrupt goes wherever usb_irq_hook points (drivers/usb_msc_rknanoc.c): the USB DAC's
@@ -465,6 +468,16 @@ void ap_bt_act(int a, int i)
     if (g)
         g->bt_act(a, i);
 }
+
+/* ---- cal, bil: the recap (ui/comptes.h), in the same window: the library's code calls them (ui/lib_bilan.c, ui/lib_ui.c),
+ * always from outside this window; what they call in turn loads nothing into it. ---- */
+
+int cal_pas(cal_t *c, uint64_t fin);                  /* ui/comptes.c */
+int cartes_entre(int quoi, int i, void *a, int n);     /* ui/cartes.c */
+static const cal_api_t k_cal OVL_API(cal) = { cal_pas };
+OVL_HEADER(cal, OVL_CAL, &k_cal);
+static const bil_api_t k_bil OVL_API(bil) = { cartes_entre };
+OVL_HEADER(bil, OVL_BIL, &k_bil);
 
 /* ---- npx: the lyrics and the boot's pieces (ui/np_extra.h), in the modes' window -------- */
 

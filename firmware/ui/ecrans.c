@@ -491,22 +491,23 @@ const page_t pg_paroles = {
 
 /* ---- le menu ----------------------------------------------------------------------------------- */
 
-enum { M_ENCOURS, M_ALBUMS, M_ARTISTES, M_TITRES, M_FAVORIS, M_EXPLORER, M_JOURNAL, M_HASARD, M_REGLAGES, M_N };
+enum { M_ENCOURS, M_ALBUMS, M_ARTISTES, M_TITRES, M_FAVORIS, M_EXPLORER, M_BILAN, M_JOURNAL, M_HASARD, M_REGLAGES, M_N };
+static const uint8_t k_quoi[M_N] = { 0, LIBV_ALBUMS, LIBV_ARTISTES, LIBV_TITRES, LIBV_FAVORIS, 0, LIBV_BILAN, LIBV_JOURNAL, LIBV_HASARD, 0 };
 
 static int menu_count(void) { return M_N; }
 
 static int menu_tuile(int i)
 {
-    static const uint8_t t[M_N] = { TU_ENCOURS, TU_ALBUMS, TU_ARTISTES, TU_TITRES, TU_FAVORIS, TU_EXPLORER, TU_JOURNAL,
-                                    TU_HASARD, TU_REGLAGES };
+    static const uint8_t t[M_N] = { TU_ENCOURS, TU_ALBUMS, TU_ARTISTES, TU_TITRES, TU_FAVORIS, TU_EXPLORER, TU_BILAN,
+                                    TU_JOURNAL, TU_HASARD, TU_REGLAGES };
 
     return t[i] | (i == M_ENCOURS && !np_loaded() ? 0x100 : 0);
 }
 
 static void menu_row(int i, row_t *r)
 {
-    static const char *const nom[M_N] = { MOT_NOW_PLAYING, MOT_ALBUMS, MOT_ARTISTS, MOT_SONGS, MOT_FAVORITES, MOT_BROWSE, MOT_JOURNAL,
-                                          MOT_SHUFFLE, MOT_SETTINGS };
+    static const char *const nom[M_N] = { MOT_NOW_PLAYING, MOT_ALBUMS, MOT_ARTISTS, MOT_SONGS, MOT_FAVORITES, MOT_BROWSE, MOT_RECAP,
+                                          MOT_JOURNAL, MOT_SHUFFLE, MOT_SETTINGS };
 
     snprintf(r->text, sizeof r->text, "%s", nom[i]);
     switch (i) {
@@ -517,11 +518,8 @@ static void menu_row(int i, row_t *r)
             snprintf(r->value, sizeof r->value, MOT_NOTHING_YET);
         break;
     case M_EXPLORER: snprintf(r->value, sizeof r->value, MOT_PLAYLISTS_GENRES_YEARS_FOLDERS); break;
-    case M_JOURNAL:  snprintf(r->value, sizeof r->value, MOT_EVERYTHING_YOUVE_PLAYED); break;
-    case M_HASARD:   snprintf(r->value, sizeof r->value, MOT_YOUR_WHOLE_LIBRARY_SHUFFLED); break;
     case M_REGLAGES: snprintf(r->value, sizeof r->value, MOT_SOUND_DISPLAY_BLUETOOTH_BATTERY); break;
-    default:         lib_compte(i == M_ALBUMS ? LIBV_ALBUMS : i == M_ARTISTES ? LIBV_ARTISTES : i == M_TITRES ? LIBV_TITRES :
-                                LIBV_FAVORIS, r->value, sizeof r->value);
+    default:         lib_compte(k_quoi[i], r->value, sizeof r->value);
     }
 }
 
@@ -535,13 +533,9 @@ static void menu_act(int a, int i)
             nav_toast(0, TOAST_TEXT, MOT_PICK_A_SONG_FIRST);
         break;
     case M_ALBUMS:   nav_home(); break;
-    case M_ARTISTES: lib_ouvre(LIBV_ARTISTES); break;
-    case M_TITRES:   lib_ouvre(LIBV_TITRES); break;
-    case M_FAVORIS:  lib_ouvre(LIBV_FAVORIS); break;
     case M_EXPLORER: nav_push(&pg_explorer, 0); break;
-    case M_JOURNAL:  journal_ouvre(); break;
-    case M_HASARD:   lib_ouvre(LIBV_HASARD); break;
     case M_REGLAGES: nav_push(&pg_set, 0); break;
+    default:         lib_ouvre(k_quoi[i]); break;
     }
 }
 

@@ -12,7 +12,7 @@ const ouvrir = () => chromium.launch();
 const TAILLES = [50, 36, 20], CONTOUR = { 50: 5.4, 36: 5.4, 20: 5.6 };   // (11 sur 64, moitié dehors)
 // En grand (50, et 36 sur les cotes d'une rangee) : seulement celles d'un menu, d'une question ou d'un ecran vide. Les autres n'ont
 // que leur mini ; si l'une etait demandee en grand, dessin.c glyphe() agrandirait la mini. (8 Ko rendus aux lettres du monde.)
-const MENUS = "encours albums artistes titres favoris explorer journal hasard reglages listes genres annees dossiers son affichage bluetooth usb batterie touches horloge systeme langue".split(" ");
+const MENUS = "encours albums artistes titres favoris explorer journal hasard reglages listes genres annees dossiers son affichage bluetooth usb batterie touches horloge systeme langue bilan".split(" ");
 const EN = { 50: new Set([...MENUS, "casque", "file"]), 36: new Set([...MENUS, "alerte", "retirer", "marche"]) };
 for (const n of [...EN[50], ...EN[36]]) if (!DESSINS[n]) throw new Error(n);
 const svg = (d, t) => {

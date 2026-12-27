@@ -46,6 +46,8 @@ enum {
     TU_PUCE,
     TU_VOLUME,
     TU_LANGUE,
+    TU_BILAN,
+    TU_ETOILE,
     TU_N,
     TU_AUCUNE = 255
 };

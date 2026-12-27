@@ -4,7 +4,7 @@
 
 #include "nav.h"
 
-enum { LIBV_ALBUMS, LIBV_ARTISTES, LIBV_TITRES, LIBV_FAVORIS, LIBV_LISTES, LIBV_GENRES, LIBV_ANNEES, LIBV_HASARD };
+enum { LIBV_ALBUMS, LIBV_ARTISTES, LIBV_TITRES, LIBV_FAVORIS, LIBV_LISTES, LIBV_GENRES, LIBV_ANNEES, LIBV_HASARD, LIBV_BILAN, LIBV_JOURNAL };
 void lib_ouvre(int quoi);
 void lib_compte(int quoi, char *o, int cap);      /* "129 albums" */
 void lib_etagere_suit(void);                      /* l'etagere se met sur l'album en cours */
@@ -20,6 +20,11 @@ enum { LH_COUNT, LH_ROW, LH_ACT, LH_ENTER, LH_TICK, LH_COUV, LH_SAUT, LH_VIDE,
        LH_RELIRE, LH_SOURCE };                    /* tout relire ; la musique de la carte ou de la memoire (i < 0 : dire) */
 int lib_ui_home(int op, int i, void *a, void *b, void *c);
 int ap_lib_home(int op, int i, void *a, void *b, void *c);
+
+/* entre les fichiers de l'overlay (lib_ui.c, lib_bilan.c) */
+int lib_ui_vol(void);                             /* la musique qu'on montre : 1 la carte, 0 la memoire */
+void play_auto(int f, uint32_t first, uint32_t n, uint32_t at, const char *name);   /* comptes.h : 1 RECAP, 2 LISTS */
+extern const page_t pg_bilan;
 
 extern const page_t pg_explorer;
 extern const keydef_t k_tuiles_t[];

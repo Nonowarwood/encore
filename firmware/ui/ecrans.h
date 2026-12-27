@@ -40,7 +40,7 @@ int npx_paroles(int op, int dt);  /* les memes, dans leur overlay (np_extra.c) ;
 
 /* ui/journal.c */
 void journal_note(void);          /* le titre en cours a ete ecoute */
-void journal_ouvre(void);
+extern uint8_t g_seul;            /* les titres ecoutes depuis la derniere touche (JOURNAL_SEUL) */
 extern const page_t pg_journal, pg_releve;
 
 /* reglages.c */

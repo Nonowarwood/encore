@@ -62,7 +62,7 @@ struct page {
     void (*act)(int act, int i);
     void (*enter)(int first);     /* pose (1) ou retrouve (0) */
     void (*leave)(void);
-    void (*draw)(void);           /* PK_CUSTOM : tout ; PK_QUESTION : rien (nav_question) */
+    void (*draw)(void);           /* PK_CUSTOM : tout ; PK_LIST avec couv : a la place de la pochette */
     void (*tick)(void);
     const page_t *options;        /* menu tenu */
     /* la pochette de la ligne i et ses deux legendes ; une liste sans elle prend toute la largeur */
