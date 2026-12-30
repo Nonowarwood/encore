@@ -8,10 +8,10 @@ Lis tout avant de commencer. Il faut environ un quart d'heure. Une installation 
 ## Avant de commencer
 
 1. **Vérifie ton modèle.** Branche l'appareil à un ordinateur et regarde la taille de sa propre mémoire : environ 512 Mo,
-   ou environ 8 Go. ENcore 1.2 est pour le modèle 512 Mo : personne ne l'a encore essayé sur un 8 Go.
-2. **Vérifie ta version**, dans les réglages. ENcore n'a été installé que par-dessus des versions officielles plus
-   anciennes que la 5.0.0. Un utilisateur signale que la 5.0.0 refuse les autres firmwares ; un autre y est arrivé en
-   formatant d'abord la mémoire de l'appareil. Personne ne nous a parlé de la 5.1.0.
+   ou environ 8 Go. ENcore 1.3 est pour le modèle 512 Mo : personne ne l'a encore essayé sur un 8 Go.
+2. **Vérifie ta version**, dans les réglages. ENcore a été installé par-dessus des versions officielles plus anciennes
+   que la 5.0.0, et un utilisateur s'en sert par-dessus la 5.1.0. Avec la 5.0.0, un utilisateur signale qu'elle refuse
+   les autres firmwares ; un autre y est arrivé en formatant d'abord la mémoire de l'appareil.
 3. **Copie sur ton ordinateur ce que contient la mémoire de l'appareil.** L'installation peut l'effacer. La microSD, elle,
    n'est pas touchée.
 4. **Garde un moyen de revenir.** Télécharge le firmware officiel de ton modèle sur

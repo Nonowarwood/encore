@@ -1,5 +1,6 @@
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

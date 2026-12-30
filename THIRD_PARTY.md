@@ -29,7 +29,7 @@ Figtree themselves.
 |---|---|---|
 | Sora (The Sora Project Authors) | titles, tiles, the Studio | `licenses/OFL-Sora.txt` |
 | Figtree (The Figtree Project Authors) | everything else in Latin letters, the Studio | `licenses/OFL-Figtree.txt` |
-| Noto Sans, Noto Sans Thai, Noto Sans Symbols 2 (The Noto Project Authors) | Cyrillic, Greek, Thai, symbols, Vietnamese tones, the recovery screens | `licenses/OFL-Noto.txt` |
+| Noto Sans, Noto Sans Thai, Noto Sans Telugu, Noto Sans Symbols 2 (The Noto Project Authors) | Cyrillic, Greek, Thai, Telugu, symbols, Vietnamese tones, the recovery screens | `licenses/OFL-Noto.txt` |
 | Noto Sans CJK (Adobe) | Korean, Japanese, Chinese | `licenses/OFL-NotoCJK.txt` |
 
 ## Not included

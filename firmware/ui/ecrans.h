@@ -32,7 +32,7 @@ void ouvre_question(const page_t *p, int tuile, const char *l1, const char *l2);
 
 /* np_extra.c : les paroles, coupees pour l'ecran */
 #define PAR_BLOCS 8
-typedef struct { int16_t n; uint8_t nl; int16_t y; char t[100]; ligne_t l[3]; } bloc_t;
+typedef struct { int16_t n; uint8_t nl; int16_t y; const char *t; ligne_t l[3]; } bloc_t;   /* t : dans les paroles memes (np_extra.c s_ly) */
 extern struct paroles { int16_t rang, de, nb; uint8_t chante; int32_t pos; bloc_t b[PAR_BLOCS]; } g_par;
 int paroles_y(void);              /* 1 : ce titre en a (elles sont lues) */
 int paroles_suit(int dt);         /* 1 : a redessiner */

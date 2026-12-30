@@ -69,8 +69,8 @@ void config_defaults(void)
     g_cfg.bt_fixed = 1;                      /* (off: the player's volume) */
     g_cfg.display = CFG_DISPLAY_AUTO;
     g_cfg.hifi = 0;                          /* auto */
-    g_cfg.cpu_b = CFG_CPU_B_AUTO;            /* the FLAC point for the tracks that need it (services/cpuclk.h;
-                                                at 96 MHz 24/192 FLAC stuttered on the 512 MB board, 2026-11-28) */
+    g_cfg.cpu_b = CFG_CPU_B_STOCK;           /* the FLAC point for every track (services/cpuclk.h): auto left 16/44.1 FLAC at
+                                                96 MHz, enough for the sound but not for the pictures (2026-12-30) */
     g_cfg.eq = 0;                            /* Off, Custom flat */
     g_cfg.eq_file[0] = g_cfg.fond[0] = 0;
     g_cfg.rg = 0;                            /* ReplayGain off */
@@ -359,7 +359,7 @@ static int text_of(char *t, unsigned long cap)
             return n + d;
         n += d;
     }
-    if (g_cfg.cpu_b != CFG_CPU_B_AUTO && g_cfg.cpu_b < 3u) {   /* (written only when not auto) */
+    if (g_cfg.cpu_b < CFG_CPU_B_STOCK) {            /* (written only when not stock) */
         int d = snprintf(t + n, cap - (unsigned long)n, "cpu_b=%s\n", k_cpu_b[g_cfg.cpu_b]);
 
         if (d < 0 || (unsigned long)(n + d) >= cap)

@@ -1,5 +1,5 @@
-"""Les lettres du reste du monde (coreen, japonais, chinois, cyrillique, grec, thai) : firmware/ui/monde.bin.
-Le vietnamien se compose avec les lettres de l'appareil (art/viet.py).
+"""Les lettres du reste du monde (coreen, japonais, chinois, cyrillique, grec, thai, telougou) : firmware/ui/monde.bin.
+Le vietnamien se compose avec les lettres de l'appareil (art/viet.py), le telougou de syllabes entieres (art/telougou.py).
 Ce fichier entre dans l'image (module "monde"). L'appareil n'en garde rien en memoire : il lit chaque lettre quand un titre
 la demande, et retient les dernieres (firmware/ui/monde.c).
 
@@ -12,11 +12,14 @@ Le fichier, par secteurs de 512 octets :
   puis      les pages : 256 nombres de seize bits ; 0 : pas de lettre, sinon son rang + 1
   et        les petites (13 x 13, 46 octets, 11 par secteur), les grandes (16 x 15, 64 octets, 8 par secteur) :
             les pixels, deux bits chacun, serres ; puis l'avance, et ou commence l'encre (gx, gy)
+            (avance + 128 : la case est large, 19 x 9 ou 24 x 10, dans autant d'octets ; art/telougou.py)
 """
 import struct, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
+
+import telougou
 
 ICI = Path(__file__).resolve().parent.parent
 NOTO = ICI / "art/fonts/noto"
@@ -29,6 +32,8 @@ def codes(enc, h, l): return {c for a in h for b in l for c in [bytes([a, b]).de
 TOUT = range(0xA1, 0xFF)
 HAN = {c for c in codes("gb2312", TOUT, TOUT) | codes("euc_jp", TOUT, TOUT) | codes("euc_kr", TOUT, TOUT)
        | codes("big5", range(0xA4, 0xC7), [*range(0x40, 0x7F), *TOUT]) if "\u4e00" <= c <= "\u9fff"}
+# Les plus rares (ni dans GB 2312, ni dans Big5 niveau 1, ni dans JIS niveau 1) : en grand seulement, la place sert au telougou.
+RARES = HAN - codes("gb2312", TOUT, TOUT) - codes("euc_jp", range(0xB0, 0xD0), TOUT) - codes("big5", range(0xA4, 0xC7), [*range(0x40, 0x7F), *TOUT])
 HANGUL = plage(0xAC00, 0xD7A3)
 COURANTS = {c for c in codes("euc_kr", TOUT, TOUT) if c in HANGUL} | set("똠뷁쀍펲햏찦쑛믜됬뜌쎼쓩첵켘쿡쥰")
 KANA = plage(0x3041, 0x30FF) | plage(0x31F0, 0x31FF) | plage(0xFF61, 0xFF9F)
@@ -59,7 +64,7 @@ def cuit(t):
         if (c in LETTRES or c in SIGNES) and o in CARTES["NotoSans.ttf"]: return P["sans"]
         if o in CARTES["NotoSansCJKjp-Medium.otf"]: return P["cjk", "Medium" if t == 0 and c in HAN else "Bold"]
         return P["signes"] if o in CARTES["NotoSansSymbols2.ttf"] else None
-    liste = sorted(LETTRES | SIGNES | CJK | KANA | HAN | (HANGUL if t else COURANTS))
+    liste = sorted(LETTRES | SIGNES | CJK | KANA | (HAN if t else HAN - RARES) | (HANGUL if t else COURANTS))
     M, sortie, rognes, perdu, encre = 40, {}, 0, 0, 0
     for c in liste:
         f = choix(c)
@@ -86,6 +91,8 @@ def cuit(t):
         avance = 0 if av < 0.5 else max(round(av), x1 - M if c in HAN or c in HANGUL else x1 - M + 1)
         sortie[ord(c)] = (avance, x0 - M, y0 - M, im.crop((x0, y0, x0 + W, y0 + H)).tobytes() if x1 - x0 == W and y1 - y0 == H
                           else propre(im, x0, y0, x1, y1, W, H))
+    for c in range(0x200B, 0x2010): sortie[c] = (0, 0, 0, bytes(W * H))   # (des signes sans dessin, frequents en telougou)
+    sortie.update(telougou.cuit(t))
     print(f"{'grandes' if t else 'petites'} : {len(sortie)} lettres, {rognes} rognees d'un bord ({100 * perdu / encre:.2f} % de l'encre)")
     return sortie
 def propre(im, x0, y0, x1, y1, W, H):

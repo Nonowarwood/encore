@@ -94,6 +94,7 @@ static void lyrics_load(void)
     if (!st.seq || st.track.ref.clus == X.clus)
         return;
     X.clus = st.track.ref.clus;
+    g_par.nb = 0;                      /* (ses lignes montrent le texte qui va changer) */
     s_ly.n = 0;
     s_ly.synced = 0;
     if (fs_ref_name(&st.track.ref, name, sizeof name) != 0)
@@ -135,7 +136,7 @@ static void blocs(int de)
         bloc_t *b = &g_par.b[g_par.nb++];
 
         b->n = (int16_t)n;
-        snprintf(b->t, sizeof b->t, "%s", s_ly.text + s_ly.at[n]);
+        b->t = s_ly.text + s_ly.at[n];
         b->nl = b->t[0] ? (uint8_t)lignes(&P_s20, b->t, 298, 3, b->l, &coupe) : 1;
     }
 }

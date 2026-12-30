@@ -8,10 +8,10 @@ a black screen, and nobody but you is responsible for yours.
 ## Before you start
 
 1. **Check your model.** Plug the player into a computer and look at the size of its own drive: about 512 MB, or about
-   8 GB. ENcore 1.2 is for the 512 MB model: nobody has tried it on an 8 GB one yet.
-2. **Check your version**, in the player's settings. ENcore has only been installed over official versions older than
-   5.0.0. One user reports that 5.0.0 refuses other firmwares; another got through by formatting the player's memory
-   first. Nobody has told us about 5.1.0.
+   8 GB. ENcore 1.3 is for the 512 MB model: nobody has tried it on an 8 GB one yet.
+2. **Check your version**, in the player's settings. ENcore has been installed over official versions older than
+   5.0.0, and one user runs it over 5.1.0. With 5.0.0, one user reports that it refuses other firmwares; another got
+   through by formatting the player's memory first.
 3. **Copy what's in the player's own memory** to your computer. The install can erase it. Your microSD card isn't touched.
 4. **Keep a way back.** Download the official firmware for your model from
    [FiiO's support site](https://fiiosupport.freshdesk.com/support/solutions/articles/69000869715-how-to-update-the-firmware-for-echo-mini-).

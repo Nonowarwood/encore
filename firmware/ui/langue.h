@@ -37,7 +37,7 @@ void date_dite(char *o, int cap, const char *forme, int semaine, int jour, int m
 #define ENCORE_MONDE 1                               /* les autres ecritures, lues dans l'image (ui/monde.c) */
 #endif
 
-#define ENCORE_VERSION "1.2"
+#define ENCORE_VERSION "1.3"
 #define ENCORE_DOSSIER "/Internal/ENCORE"            /* le journal, et les fonds d'ecran dans : */
 #define ENCORE_FONDS "WALLPAPERS"
 #define ENCORE_CACHE "ENCORE"

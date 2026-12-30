@@ -19,7 +19,7 @@ you play. No account, no app, no price.
 
 Plug the player into a computer. The size of its own drive, not the microSD card's, tells you which model it is.
 
-- **About 512 MB:** [ENcore 1.2](https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.2-512MB.zip). One ZIP for every language,
+- **About 512 MB:** [ENcore 1.3](https://github.com/Nonowarwood/encore/releases/latest/download/ENcore-1.3-512MB.zip). One ZIP for every language,
   with the firmware, ENcore Studio and the guide. Then follow [INSTALL.md](INSTALL.md) ([en français](INSTALLATION.md)).
 - **About 8 GB:** not yet. It can be built for that model, but nobody has tried it on one. GILB is made on it.
 
@@ -68,8 +68,8 @@ Browse, Playlists, above your own.
 
 **Your language, and your music's.** The menus start in English. You can switch them to French, Spanish, Korean or
 Japanese on the player: Settings, Language. Titles, artists and lyrics can be in any of the Latin alphabets, Korean,
-Japanese, Chinese, Greek, Cyrillic, Thai or Vietnamese, with nothing to add. Arabic, Hebrew and the Indian scripts aren't
-there yet.
+Japanese, Chinese, Greek, Cyrillic, Thai, Telugu or Vietnamese, with nothing to add. Arabic, Hebrew and the other Indian
+scripts aren't there yet.
 
 **And everything a player needs:** gapless, bit-exact playback; FLAC, ALAC, WAV, AIFF, MP3, AAC, Ogg Vorbis, Opus,
 WavPack, APE, WMA and DSD; EQ and ReplayGain; Bluetooth earphones; USB DAC for a phone, tablet or computer; a sleep
@@ -92,10 +92,11 @@ needs one setting changed first, and the page shows you how); other browsers giv
 | | |
 |---|---|
 | Every screen, in the five languages | in the simulator, and on an emulator of the player's processor |
-| ENcore on a 512 MB player | on one, since December 26, 2026 (1.2 since December 27) |
+| ENcore on a 512 MB player | on ours, since December 26, 2026 (1.3 since December 30, only a few minutes so far) |
 | The Spanish, Korean and Japanese words | **not read by a native speaker yet.** Corrections are welcome, in an issue |
 | ENcore on an 8 GB player | **never.** GILB, underneath, is made on that model |
-| Installing it over official firmware 5.0.0 or newer | **never.** One user reports that 5.0.0 refuses other firmwares |
+| Installing it over official firmware 5.0.0 or newer | one user runs it over 5.1.0. Another reports that 5.0.0 refuses other firmwares |
+| Telugu | drawn like a computer does, **not read by a native speaker yet** |
 
 If you try it, an issue with your model, the version you came from and what happened helps the next person.
 

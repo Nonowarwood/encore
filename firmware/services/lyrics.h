@@ -15,7 +15,7 @@
 
 #include "services/tags.h"
 
-#define LYR_TEXT  4096u                /* bytes of lyrics kept (a song's are 1..3 KB) */
+#define LYR_TEXT  5120u                /* bytes of lyrics kept (a song's are 1..3 KB; in an Indian script, 3 bytes a letter, 4..5) */
 #define LYR_LINES 192u                 /* lines kept (a repeated chorus counts once per time) */
 
 typedef struct {

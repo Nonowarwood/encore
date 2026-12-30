@@ -747,6 +747,47 @@ int d_donnees(const uint8_t *b, uint32_t n)
     return 0;
 }
 
+#if ENCORE_MONDE
+/* Le telougou s'ecrit par syllabes : une consonne, puis « 0x4D et une consonne » autant de fois qu'il en faut, puis une voyelle.
+ * La voyelle se fond dans la premiere consonne, les autres se posent dessous : utf8() rend des dessins tout faits, 0xE000 + consonne
+ * * 16 + voyelle, puis 0xE300 + consonne (outils/telougou.py). Rien n'est retenu d'un appel a l'autre. */
+static __attribute__((noinline)) int telougou(const uint8_t *p)                   /* U+0C00 + ce nombre ; 0 : autre chose */
+{
+    return p[0] == 0xE0 && (p[1] & 0xFE) == 0xB0 ? (p[1] & 1) << 6 | (p[2] & 0x3F) : 0;
+}
+
+static __attribute__((noinline)) int consonne(const uint8_t *p)                   /* 1 .. 37, 0 : ce n'en est pas une */
+{
+    int k = telougou(p) - 0x14;
+
+    return k > 0 && k <= 37 ? k : 0;
+}
+
+static __attribute__((noinline)) int syllabe(int c, const uint8_t **s)
+{
+    const uint8_t *p = *s, *q;
+    int dessous = c == 0xC4D, k = consonne(dessous ? p : p - 3), v;
+
+    if (!k)
+        return c;
+    if (dessous)
+        p += 3;
+    else if (k == 1 && telougou(p) == 0x4D && consonne(p + 3) == 0x23) {   /* (« kssa » est une lettre a part) */
+        k = 38;
+        p += 6;
+    }
+    for (q = p; telougou(q) == 0x4D && consonne(q + 3); )
+        q += 6;
+    v = telougou(q);
+    if (v < 0x3E || v > 0x4D)
+        v = 0x45;
+    else if (q == p)                                      /* (sinon la derniere consonne la passera) */
+        p += 3;
+    *s = p;
+    return dessous ? 0xE300 + k : 0xE000 + k * 16 + (v & 15);
+}
+#endif
+
 int utf8(const char **s)
 {
     const uint8_t *p = (const uint8_t *)*s;
@@ -756,6 +797,12 @@ int utf8(const char **s)
         c &= 0x3F >> n;
     for (; n && (*p & 0xC0) == 0x80; n--)
         c = c << 6 | (*p++ & 0x3F);
+#if ENCORE_MONDE
+    if (n && !*p)                                         /* (une lettre coupee en deux a la fin d'un texte trop long) */
+        c = 0x200B;
+    if (c >> 7 == 0xC00 >> 7)
+        c = syllabe(c, &p);
+#endif
     *s = (const char *)p;
     return c;
 }
@@ -999,7 +1046,7 @@ int lignes(const police_t *p, const char *s, int max, int nmax, ligne_t *l, int 
             const char *av = k;
             int c = *k ? utf8(&k) : 0;
 
-            if (!c || c == ' ' || (ENCORE_MONDE && c >= 0x2E80 && (c < 0xAC00 || c > 0xD7A3) && av > q)) {   /* (chinois, japonais : pas d'espaces) */
+            if (!c || c == ' ' || (ENCORE_MONDE && c >= 0x2E80 && (c < 0xAC00 || c > 0xF8FF) && av > q)) {   /* (chinois, japonais : pas d'espaces) */
                 mot = av;
                 if (!c)
                     break;

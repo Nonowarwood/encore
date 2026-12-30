@@ -1,5 +1,5 @@
 /*
- * monde.c -- les lettres du reste du monde : coreen, japonais, chinois, cyrillique, grec, vietnamien, thai.
+ * monde.c -- les lettres du reste du monde : coreen, japonais, chinois, cyrillique, grec, vietnamien, thai, telougou.
  *
  * Trente-huit mille dessins ne tiennent pas en memoire : ils restent dans l'image (module "monde", fabrique par
  * outils/monde.py, qui en decrit le fichier). dessin.c demande une lettre quand ses polices ne l'ont pas ; elle est
@@ -42,7 +42,7 @@ const lettre_t *monde(int c, int grand)
         return NULL;
     for (n = s_n; n; n--, i = i + 1u < s_n ? i + 1u : 0u) {    /* (un texte redessine les retrouve dans l'ordre) */
         l = &s_cases[i].l;
-        if (l->code == c && l->w == k[grand].w) {
+        if (l->code == c && (l->w & 1) != grand) {        /* (13 et 19 : les petites ; 16 et 24 : les grandes) */
             s_ici = (uint16_t)i;
             return l->h ? l : grand ? NULL : monde(c, 1);
         }
@@ -68,6 +68,11 @@ const lettre_t *monde(int c, int grand)
     l->gy = (int8_t)px[n + 2u];
     l->w = k[grand].w;
     l->h = v ? k[grand].h : 0u;                           /* (0 : elle n'existe pas, inutile de la rechercher) */
+    if (v && l->av & 0x80) {                              /* (une syllabe large et basse, dans autant d'octets : outils/telougou.py) */
+        l->av &= 0x7F;
+        l->w = grand ? 24 : 19;
+        l->h = grand ? 10 : 9;
+    }
     return v ? l : grand ? NULL : monde(c, 1);
 }
 #endif
